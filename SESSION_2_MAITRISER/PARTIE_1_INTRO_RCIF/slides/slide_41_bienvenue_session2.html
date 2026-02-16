@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenue Session 2 - Maîtriser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de rechargement d'énergie */
+        .energy-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .energy-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #FF6B00, transparent);
+            animation: energyFlow 3s ease-in-out infinite;
+        }
+
+        @keyframes energyFlow {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Container principal */
+        .main-container {
+            text-align: center;
+            z-index: 10;
+            max-width: 1200px;
+            padding: 0 40px;
+        }
+
+        /* Badge Session */
+        .session-badge {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            color: #0A2540;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Titre principal */
+        .main-title {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            line-height: 1.1;
+            opacity: 0;
+            animation: zoomIn 1s ease-out 0.3s forwards;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .title-line1 {
+            color: #FFFFFF;
+        }
+
+        .title-line2 {
+            background: linear-gradient(135deg, #4ECDC4, #44E3D3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 6rem;
+        }
+
+        /* Sous-titre */
+        .subtitle {
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Message d'action */
+        .action-message {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 40px 60px;
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 0.9s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .action-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(78, 205, 196, 0.1), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            to { left: 100%; }
+        }
+
+        .highlight-action {
+            color: #4ECDC4;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Icônes flottantes */
+        .floating-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+            75% {
+                transform: translateY(20px) rotate(-5deg);
+            }
+        }
+
+        /* Call to action */
+        .cta-container {
+            opacity: 0;
+            animation: bounceIn 0.8s ease-out 1.2s forwards;
+        }
+
+        @keyframes bounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .cta-text {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #FFD93D;
+            text-shadow: 0 0 20px rgba(255, 217, 61, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Particules d'énergie */
+        .energy-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #4ECDC4;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title { font-size: 3.5rem; }
+            .title-line2 { font-size: 4rem; }
+            .subtitle { font-size: 1.5rem; }
+            .action-message { padding: 30px 40px; font-size: 1.2rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Lignes d'énergie -->
+    <div class="energy-lines">
+        <div class="energy-line" style="top: 20%; animation-delay: 0s;"></div>
+        <div class="energy-line" style="top: 40%; animation-delay: 0.5s;"></div>
+        <div class="energy-line" style="top: 60%; animation-delay: 1s;"></div>
+        <div class="energy-line" style="top: 80%; animation-delay: 1.5s;"></div>
+    </div>
+
+    <!-- Icônes flottantes -->
+    <div class="floating-icons">
+        <div class="floating-icon" style="left: 10%; top: 15%; animation-delay: 0s;">🎯</div>
+        <div class="floating-icon" style="right: 15%; top: 20%; animation-delay: 2s;">💡</div>
+        <div class="floating-icon" style="left: 20%; bottom: 25%; animation-delay: 4s;">🚀</div>
+        <div class="floating-icon" style="right: 10%; bottom: 20%; animation-delay: 6s;">⚡</div>
+        <div class="floating-icon" style="left: 50%; top: 10%; animation-delay: 8s;">🔥</div>
+    </div>
+
+    <div class="main-container">
+        <!-- Badge Session -->
+        <div class="session-badge">Session 2</div>
+
+        <!-- Titre principal -->
+        <h1 class="main-title">
+            <div class="title-line1">ON PASSE À</div>
+            <div class="title-line2">L'ACTION !</div>
+        </h1>
+
+        <!-- Sous-titre -->
+        <p class="subtitle">
+            Transformer la compréhension en MAÎTRISE
+        </p>
+
+        <!-- Message d'action -->
+        <div class="action-message">
+            Vous savez COMMENT l'IA fonctionne.<br>
+            Maintenant, apprenez à la faire travailler<br>
+            <span class="highlight-action">POUR VOUS</span>.
+        </div>
+
+        <!-- Call to action -->
+        <div class="cta-container">
+            <p class="cta-text">Prêts à devenir des EXPERTS ? 🔥</p>
+        </div>
+    </div>
+
+    <script>
+        // Créer des particules d'énergie depuis le bas
+        function createEnergyParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'energy-particle';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.bottom = '0';
+            
+            document.body.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translateY(0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translateY(-${window.innerHeight}px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 3000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Générer des particules continuellement
+        setInterval(createEnergyParticle, 200);
+
+        // Effet de brillance sur le titre
+        const titleLine2 = document.querySelector('.title-line2');
+        setInterval(() => {
+            titleLine2.style.filter = 'brightness(1.2)';
+            titleLine2.style.textShadow = '0 0 30px rgba(78, 205, 196, 0.8)';
+            
+            setTimeout(() => {
+                titleLine2.style.filter = 'brightness(1)';
+                titleLine2.style.textShadow = 'none';
+            }, 500);
+        }, 3000);
+
+        // Animation du badge au survol
+        const badge = document.querySelector('.session-badge');
+        badge.addEventListener('mouseenter', () => {
+            badge.style.transform = 'scale(1.1) rotate(5deg)';
+        });
+        badge.addEventListener('mouseleave', () => {
+            badge.style.transform = 'scale(1) rotate(0deg)';
+        });
+
+        // Créer un effet d'explosion au chargement
+        setTimeout(() => {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4'][Math.floor(Math.random() * 3)];
+                particle.style.borderRadius = '50%';
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                particle.style.pointerEvents = 'none';
+                
+                document.body.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = 200 + Math.random() * 200;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(-50%, -50%) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity - 50}%, ${Math.sin(angle) * velocity - 50}%) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1500,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }, 1500);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

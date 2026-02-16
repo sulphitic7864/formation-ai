@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Votre Bibliothèque de Formats Préférés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        /* Titre */
+        .title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .title-highlight {
+            background: linear-gradient(135deg, #9B59B6, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Grille des formats */
+        .formats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        /* Carte de format */
+        .format-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUp 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .format-card:nth-child(1) {
+            animation-delay: 0.1s;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .format-card:nth-child(2) {
+            animation-delay: 0.2s;
+            border: 2px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .format-card:nth-child(3) {
+            animation-delay: 0.3s;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .format-card:nth-child(4) {
+            animation-delay: 0.4s;
+            border: 2px solid rgba(155, 89, 182, 0.3);
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .format-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Icône de catégorie */
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .format-card:nth-child(1) .category-icon { animation-delay: 0s; }
+        .format-card:nth-child(2) .category-icon { animation-delay: 0.5s; }
+        .format-card:nth-child(3) .category-icon { animation-delay: 1s; }
+        .format-card:nth-child(4) .category-icon { animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Titre de catégorie */
+        .category-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .format-card:nth-child(1) .category-title { color: #4ECDC4; }
+        .format-card:nth-child(2) .category-title { color: #FFD93D; }
+        .format-card:nth-child(3) .category-title { color: #FF6B00; }
+        .format-card:nth-child(4) .category-title { color: #9B59B6; }
+
+        /* Liste des formats */
+        .format-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .format-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .format-card:nth-child(1) .format-item:nth-child(1) { animation-delay: 0.5s; }
+        .format-card:nth-child(1) .format-item:nth-child(2) { animation-delay: 0.6s; }
+        .format-card:nth-child(1) .format-item:nth-child(3) { animation-delay: 0.7s; }
+
+        .format-card:nth-child(2) .format-item:nth-child(1) { animation-delay: 0.6s; }
+        .format-card:nth-child(2) .format-item:nth-child(2) { animation-delay: 0.7s; }
+        .format-card:nth-child(2) .format-item:nth-child(3) { animation-delay: 0.8s; }
+
+        .format-card:nth-child(3) .format-item:nth-child(1) { animation-delay: 0.7s; }
+        .format-card:nth-child(3) .format-item:nth-child(2) { animation-delay: 0.8s; }
+        .format-card:nth-child(3) .format-item:nth-child(3) { animation-delay: 0.9s; }
+
+        .format-card:nth-child(4) .format-item:nth-child(1) { animation-delay: 0.8s; }
+        .format-card:nth-child(4) .format-item:nth-child(2) { animation-delay: 0.9s; }
+        .format-card:nth-child(4) .format-item:nth-child(3) { animation-delay: 1s; }
+
+        .format-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Indicateur de popularité */
+        .popularity {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 217, 61, 0.2);
+            color: #FFD93D;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Code snippet au survol */
+        .code-snippet {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 0 0 20px 20px;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.85rem;
+            transition: bottom 0.3s ease;
+        }
+
+        .format-card:hover .code-snippet {
+            bottom: 0;
+        }
+
+        .code-keyword {
+            color: #9B59B6;
+            font-weight: 600;
+        }
+
+        /* Particules de format */
+        .format-sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #FFD93D;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .formats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .formats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">
+            Votre <span class="title-highlight">Bibliothèque de Formats</span> Préférés
+        </h1>
+
+        <!-- Grille des formats -->
+        <div class="formats-grid">
+            <!-- Analyse -->
+            <div class="format-card">
+                <span class="popularity">⭐ Top</span>
+                <div class="category-icon">📊</div>
+                <h2 class="category-title">Analyse</h2>
+                <ul class="format-list">
+                    <li class="format-item">Tableau de synthèse avec KPIs</li>
+                    <li class="format-item">Top 5 avec pourcentages</li>
+                    <li class="format-item">Matrice avantages/inconvénients</li>
+                </ul>
+                <div class="code-snippet">
+                    <span class="code-keyword">Format :</span> Tableau avec colonnes [Métrique | Valeur | Δ vs N-1 | Action]
+                </div>
+            </div>
+
+            <!-- Stratégie -->
+            <div class="format-card">
+                <div class="category-icon">📈</div>
+                <h2 class="category-title">Stratégie</h2>
+                <ul class="format-list">
+                    <li class="format-item">Executive summary (3 bullets)</li>
+                    <li class="format-item">Plan 30-60-90 jours</li>
+                    <li class="format-item">Roadmap avec milestones</li>
+                </ul>
+                <div class="code-snippet">
+                    <span class="code-keyword">Format :</span> Plan structuré J+30 (quick wins) | J+60 (consolidation) | J+90 (transformation)
+                </div>
+            </div>
+
+            <!-- Communication -->
+            <div class="format-card">
+                <div class="category-icon">📝</div>
+                <h2 class="category-title">Communication</h2>
+                <ul class="format-list">
+                    <li class="format-item">Email structuré avec objet</li>
+                    <li class="format-item">Script d'appel avec objections</li>
+                    <li class="format-item">Présentation en 5 slides</li>
+                </ul>
+                <div class="code-snippet">
+                    <span class="code-keyword">Format :</span> Email professionnel [Objet | Contexte | Message clé | CTA | Signature]
+                </div>
+            </div>
+
+            <!-- Créativité -->
+            <div class="format-card">
+                <div class="category-icon">💡</div>
+                <h2 class="category-title">Créativité</h2>
+                <ul class="format-list">
+                    <li class="format-item">10 idées classées par impact</li>
+                    <li class="format-item">Mind map structurée</li>
+                    <li class="format-item">Scénarios best/realistic/worst</li>
+                </ul>
+                <div class="code-snippet">
+                    <span class="code-keyword">Format :</span> Liste numérotée avec [Idée | Impact (1-10) | Effort | ROI estimé]
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animation des cartes au survol
+        const formatCards = document.querySelectorAll('.format-card');
+        
+        formatCards.forEach((card, index) => {
+            card.addEventListener('mouseenter', () => {
+                // Créer des particules
+                for (let i = 0; i < 8; i++) {
+                    createFormatSparkle(card);
+                }
+                
+                // Animer l'icône
+                const icon = card.querySelector('.category-icon');
+                icon.style.transform = 'scale(1.2) rotate(10deg)';
+                icon.style.filter = 'brightness(1.5)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                const icon = card.querySelector('.category-icon');
+                icon.style.transform = 'scale(1) rotate(0deg)';
+                icon.style.filter = 'brightness(1)';
+            });
+        });
+
+        function createFormatSparkle(card) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'format-sparkle';
+            
+            const colors = ['#4ECDC4', '#FFD93D', '#FF6B00', '#9B59B6'];
+            const cardIndex = Array.from(formatCards).indexOf(card);
+            sparkle.style.background = colors[cardIndex];
+            
+            const rect = card.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            
+            card.appendChild(sparkle);
+            
+            sparkle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => sparkle.remove();
+        }
+
+        // Animation des items au clic
+        const formatItems = document.querySelectorAll('.format-item');
+        formatItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Copier animation
+                const originalText = item.textContent;
+                item.textContent = '✓ Copié !';
+                item.style.background = 'rgba(78, 205, 196, 0.3)';
+                item.style.color = '#4ECDC4';
+                
+                setTimeout(() => {
+                    item.textContent = originalText;
+                    item.style.background = 'rgba(0, 0, 0, 0.3)';
+                    item.style.color = '#FFFFFF';
+                }, 1000);
+            });
+        });
+
+        // Rotation des popularités
+        const popularityBadges = document.querySelectorAll('.popularity');
+        setInterval(() => {
+            popularityBadges.forEach(badge => {
+                badge.style.transform = 'scale(1.1) rotate(5deg)';
+                setTimeout(() => {
+                    badge.style.transform = 'scale(1) rotate(-5deg)';
+                    setTimeout(() => {
+                        badge.style.transform = 'scale(1) rotate(0deg)';
+                    }, 200);
+                }, 200);
+            });
+        }, 3000);
+
+        // Effet de brillance aléatoire
+        setInterval(() => {
+            const randomCard = formatCards[Math.floor(Math.random() * formatCards.length)];
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            randomCard.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 1500,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 2000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programme de la session - 45 minutes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Fond statique professionnel */
+        .static-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.05;
+            background-image: linear-gradient(90deg, transparent 48%, rgba(255, 107, 0, 0.1) 50%, transparent 52%);
+            background-size: 10vw 100%;
+        }
+
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header responsive */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 4.5vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 1vh;
+        }
+
+        .subtitle {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            color: #FF6B00;
+            font-weight: 500;
+        }
+
+        /* Timeline container flexible */
+        .timeline-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Timeline responsive */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 72vw;
+            position: relative;
+        }
+
+        /* Ligne de progression responsive */
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 0.4vh;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #FF6B00, #FF8533);
+            animation: fillProgress 3s ease-out forwards;
+            box-shadow: 0 0 2vh rgba(255, 107, 0, 0.5);
+        }
+
+        @keyframes fillProgress {
+            to { width: 100%; }
+        }
+
+        /* Étapes responsive */
+        .step {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+            padding: 10px 1vw;
+            margin-top: em;
+        }
+
+        .step:nth-child(1) { animation-delay: 0.2s; }
+        .step:nth-child(2) { animation-delay: 0.4s; }
+        .step:nth-child(3) { animation-delay: 0.6s; }
+        .step:nth-child(4) { animation-delay: 0.8s; }
+        .step:nth-child(5) { animation-delay: 1s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Numéro de l'étape responsive */
+        .step-number {
+            width: clamp(4rem, 7vw, 7rem);
+            height: clamp(4rem, 7vw, 7rem);
+            background: #0A2540;
+            border: 0.3vw solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .step-number::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.3), transparent);
+            transform: scale(0);
+            transition: transform 0.3s ease;
+        }
+
+        .step:hover .step-number {
+            border-color: #FF6B00;
+            transform: scale(1.1);
+        }
+
+        .step:hover .step-number::before {
+            transform: scale(1.5);
+        }
+
+        /* Durée responsive */
+        .step-duration {
+            position: absolute;
+            top: -3vh;
+            background: #FF6B00;
+            color: #0A2540;
+            padding: 0.4vh 1.2vw;
+            border-radius: 2vw;
+            font-size: clamp(0.7rem, 1.2vw, 1rem);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Titre de l'étape responsive */
+        .step-title {
+            font-size: clamp(1rem, 1.8vw, 1.5rem);
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 1vh;
+            margin-top: 1rem;
+            line-height: 1.3;
+        }
+
+        /* Description responsive */
+        .step-description {
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem);
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            max-width: 12vw;
+            line-height: 1.4;
+        }
+
+        /* Icône/Emoji responsive */
+        .step-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(2rem, 3.5vw, 3rem);
+        }
+
+        /* Message de transformation responsive */
+        .transformation-message {
+            text-align: center;
+            margin-top: 4vh;
+            padding: 2.5vh 3vw;
+            background: rgba(255, 107, 0, 0.1);
+            border-radius: 2vw;
+            border: 0.1vw solid rgba(255, 107, 0, 0.2);
+            opacity: 0;
+            animation: pulseIn 1s ease-out 1.5s forwards;
+            max-width: 59vw;
+            margin-left: auto;
+            margin-right: auto;
+            margin-bottom: 10em;
+        }
+
+        @keyframes pulseIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .transformation-text {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        /* Media queries pour très grandes résolutions */
+        @media (min-width: 2560px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        }
+
+        /* Ajustements pour écrans 4:3 */
+        @media (max-aspect-ratio: 4/3) {
+            .timeline {
+                max-width: 76vw;
+            }
+            .step-description {
+                max-width: 15vw;
+            }
+        }
+
+        /* Ajustement pour petits écrans (présentation sur laptop) */
+        @media (max-height: 800px) {
+            .header {
+                margin-bottom: 25px;
+            }
+            .step-number {
+                width: clamp(3.5rem, 6vw, 6rem);
+                height: clamp(3.5rem, 6vw, 6rem);
+            }
+            .transformation-message {
+                margin-top: 3vh;
+                padding: 2vh 2.5vw;
+            }
+        }
+
+        /* Mode portrait (pour cas extrêmes) */
+        @media (max-aspect-ratio: 1/1) {
+            .timeline {
+                flex-direction: column;
+                gap: 3vh;
+                max-width: 51vw;
+            }
+            .progress-line {
+                display: none;
+            }
+            .step-description {
+                max-width: 42vw;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Fond statique -->
+    <div class="static-lines"></div>
+
+    <div class="slide-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Programme de la session</h1>
+            <p class="subtitle">45 minutes pour comprendre l'IA générative</p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline-container">
+            <div class="timeline">
+                <!-- Ligne de progression -->
+                <div class="progress-line">
+                    <div class="progress-fill"></div>
+                </div>
+
+                <!-- Étape 1 -->
+                <div class="step">
+                    <div class="step-number">
+                        <span class="step-icon">🧩</span>
+                        <span class="step-duration">12 min</span>
+                    </div>
+                    <h3 class="step-title">Mécanisme<br>d'Attention</h3>
+                    <p class="step-description">Comment l'IA "lit" et comprend le contexte</p>
+                </div>
+
+                <!-- Étape 2 -->
+                <div class="step">
+                    <div class="step-number">
+                        <span class="step-icon">🎯</span>
+                        <span class="step-duration">10 min</span>
+                    </div>
+                    <h3 class="step-title">Génération<br>de Tokens</h3>
+                    <p class="step-description">Contrôle de la créativité</p>
+                </div>
+
+                <!-- Étape 3 -->
+                <div class="step">
+                    <div class="step-number">
+                        <span class="step-icon">💼</span>
+                        <span class="step-duration">15 min</span>
+                    </div>
+                    <h3 class="step-title">Applications<br>Pratiques</h3>
+                    <p class="step-description">Finance, Marketing et RH - Exemples d'usage</p>
+                </div>
+
+                <!-- Étape 4 -->
+                <div class="step">
+                    <div class="step-number">
+                        <span class="step-icon">🛠️</span>
+                        <span class="step-duration">5 min</span>
+                    </div>
+                    <h3 class="step-title">Écosystème<br>& Outils</h3>
+                    <p class="step-description">Choisir la bonne IA pour vos besoins</p>
+                </div>
+
+                <!-- Étape 5 -->
+                <div class="step">
+                    <div class="step-number">
+                        <span class="step-icon">🚀</span>
+                        <span class="step-duration">3 min</span>
+                    </div>
+                    <h3 class="step-title">Plan<br>d'Action</h3>
+                    <p class="step-description">Prochaines étapes concrètes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message de transformation -->
+        <div class="transformation-message">
+            <p class="transformation-text">
+                Objectif : Maîtriser les fondamentaux de l'IA générative
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Effet de survol simple sans animation automatique
+        const steps = document.querySelectorAll('.step');
+        
+        steps.forEach(step => {
+            step.addEventListener('mouseenter', () => {
+                step.classList.add('active');
+            });
+            step.addEventListener('mouseleave', () => {
+                step.classList.remove('active');
+            });
+        });
+
+        // Style pour l'état actif
+        const style = document.createElement('style');
+        style.textContent = `
+            .step.active .step-number {
+                border-color: #FF6B00;
+                background: rgba(255, 107, 0, 0.1);
+            }
+            .step.active .step-title {
+                color: #FF6B00;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

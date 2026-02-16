@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Framework R-C-I-F</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Particules de fond */
+        .background-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: floatUp 20s linear infinite;
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1600px;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Titre */
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .title-highlight {
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Framework container */
+        .framework-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        /* Letter card */
+        .letter-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px) scale(0.8);
+            animation: revealCard 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .letter-card:nth-child(1) {
+            animation-delay: 0.2s;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .letter-card:nth-child(2) {
+            animation-delay: 0.4s;
+            border: 2px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .letter-card:nth-child(3) {
+            animation-delay: 0.6s;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .letter-card:nth-child(4) {
+            animation-delay: 0.8s;
+            border: 2px solid rgba(155, 89, 182, 0.3);
+        }
+
+        @keyframes revealCard {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .letter-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Lettre principale */
+        .main-letter {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .letter-card:nth-child(1) .main-letter { color: #FF6B00; }
+        .letter-card:nth-child(2) .main-letter { color: #FFD93D; }
+        .letter-card:nth-child(3) .main-letter { color: #4ECDC4; }
+        .letter-card:nth-child(4) .main-letter { color: #9B59B6; }
+
+        /* Animation de pulsation */
+        .main-letter::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0;
+            animation: pulse 2s ease-out infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Titre de la lettre */
+        .letter-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Description */
+        .letter-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Animation visuelle */
+        .visual-animation {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .letter-card:nth-child(1) .visual-animation { animation-delay: 1s; }
+        .letter-card:nth-child(2) .visual-animation { animation-delay: 1.2s; }
+        .letter-card:nth-child(3) .visual-animation { animation-delay: 1.4s; }
+        .letter-card:nth-child(4) .visual-animation { animation-delay: 1.6s; }
+
+        /* Animations spécifiques par carte */
+        /* R - Expert */
+        .expert-icon {
+            font-size: 3rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* C - Environnement */
+        .environment-visual {
+            width: 100px;
+            height: 60px;
+            position: relative;
+        }
+
+        .env-circle {
+            position: absolute;
+            border: 2px solid #FFD93D;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: expandCircle 3s ease-out infinite;
+        }
+
+        @keyframes expandCircle {
+            from {
+                width: 20px;
+                height: 20px;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                opacity: 0.8;
+            }
+            to {
+                width: 80px;
+                height: 80px;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                opacity: 0;
+            }
+        }
+
+        /* I - Action */
+        .action-arrow {
+            font-size: 3rem;
+            animation: moveRight 2s ease-in-out infinite;
+        }
+
+        @keyframes moveRight {
+            0%, 100% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+        }
+
+        /* F - Structure */
+        .structure-blocks {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .block {
+            width: 15px;
+            height: 40px;
+            background: #9B59B6;
+            opacity: 0.6;
+            animation: buildBlock 2s ease-in-out infinite;
+        }
+
+        .block:nth-child(1) { animation-delay: 0s; height: 20px; }
+        .block:nth-child(2) { animation-delay: 0.2s; height: 35px; }
+        .block:nth-child(3) { animation-delay: 0.4s; height: 25px; }
+        .block:nth-child(4) { animation-delay: 0.6s; height: 40px; }
+
+        @keyframes buildBlock {
+            0%, 100% { transform: scaleY(0.8); opacity: 0.6; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        /* Message de synthèse */
+        .synthesis-message {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            line-height: 1.6;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 2s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleY(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        .synthesis-highlight {
+            color: #4ECDC4;
+            font-weight: 800;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .framework-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .framework-container {
+                grid-template-columns: 1fr;
+            }
+            .main-letter { font-size: 4rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules de fond -->
+    <div class="background-particles"></div>
+
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">
+            La différence ? Un framework <span class="title-highlight">SIMPLE mais PUISSANT</span>
+        </h1>
+
+        <!-- Framework -->
+        <div class="framework-container">
+            <!-- R = Rôle -->
+            <div class="letter-card">
+                <div class="main-letter">R</div>
+                <h2 class="letter-title">Rôle</h2>
+                <p class="letter-desc">QUI doit être l'IA</p>
+                <div class="visual-animation">
+                    <div class="expert-icon">👨‍💼</div>
+                </div>
+            </div>
+
+            <!-- C = Contexte -->
+            <div class="letter-card">
+                <div class="main-letter">C</div>
+                <h2 class="letter-title">Contexte</h2>
+                <p class="letter-desc">QUELLE situation</p>
+                <div class="visual-animation">
+                    <div class="environment-visual">
+                        <div class="env-circle" style="animation-delay: 0s;"></div>
+                        <div class="env-circle" style="animation-delay: 1s;"></div>
+                        <div class="env-circle" style="animation-delay: 2s;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- I = Instruction -->
+            <div class="letter-card">
+                <div class="main-letter">I</div>
+                <h2 class="letter-title">Instruction</h2>
+                <p class="letter-desc">QUOI faire exactement</p>
+                <div class="visual-animation">
+                    <div class="action-arrow">➡️</div>
+                </div>
+            </div>
+
+            <!-- F = Format -->
+            <div class="letter-card">
+                <div class="main-letter">F</div>
+                <h2 class="letter-title">Format</h2>
+                <p class="letter-desc">COMMENT présenter</p>
+                <div class="visual-animation">
+                    <div class="structure-blocks">
+                        <div class="block"></div>
+                        <div class="block"></div>
+                        <div class="block"></div>
+                        <div class="block"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message de synthèse -->
+        <div class="synthesis-message">
+            C'est TOUT ! <span class="synthesis-highlight">4 lettres</span><br>
+            qui transforment l'IA en expert sur-mesure !
+        </div>
+    </div>
+
+    <script>
+        // Créer des particules de fond
+        const particlesContainer = document.querySelector('.background-particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Animation des cartes au survol
+        const cards = document.querySelectorAll('.letter-card');
+        cards.forEach((card, index) => {
+            card.addEventListener('mouseenter', () => {
+                // Créer des particules colorées
+                const colors = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6'];
+                for (let i = 0; i < 10; i++) {
+                    createCardParticle(card, colors[index]);
+                }
+            });
+        });
+
+        function createCardParticle(card, color) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = color;
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const rect = card.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            card.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Animation séquentielle des lettres
+        const letters = document.querySelectorAll('.main-letter');
+        let currentLetter = 0;
+
+        setInterval(() => {
+            letters.forEach((letter, index) => {
+                if (index === currentLetter) {
+                    letter.style.transform = 'scale(1.2) rotate(5deg)';
+                    letter.style.textShadow = '0 0 30px currentColor';
+                } else {
+                    letter.style.transform = 'scale(1) rotate(0deg)';
+                    letter.style.textShadow = 'none';
+                }
+            });
+            currentLetter = (currentLetter + 1) % letters.length;
+        }, 800);
+
+        // Effet de brillance sur le message de synthèse
+        const synthesisMessage = document.querySelector('.synthesis-message');
+        setInterval(() => {
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            synthesisMessage.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 2000,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

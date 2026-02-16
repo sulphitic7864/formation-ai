@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techniques Avancées de Prompting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal - RÉDUIT */
+        .main-container {
+            max-width: 900px;
+            width: 100%;
+            padding: 0 40px;
+            z-index: 10;
+        }
+
+        /* Header */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 35px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .highlight {
+            background: linear-gradient(90deg, #FF6B00, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Grid des techniques */
+        .techniques-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Carte technique */
+        .technique-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            opacity: 0;
+            animation: slideIn 0.6s ease-out forwards;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .technique-card:nth-child(1) { animation-delay: 0.3s; }
+        .technique-card:nth-child(2) { animation-delay: 0.5s; }
+        .technique-card:nth-child(3) { animation-delay: 0.7s; }
+        .technique-card:nth-child(4) { animation-delay: 0.9s; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .technique-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 107, 0, 0.3);
+            background: rgba(255, 107, 0, 0.03);
+        }
+
+        /* Badge niveau */
+        .level-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .level-basic {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+        }
+
+        .level-advanced {
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+        }
+
+        /* Titre technique */
+        .technique-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .technique-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Description */
+        .technique-desc {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        /* Exemple */
+        .example-prompt {
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 3px solid #4ECDC4;
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        /* Impact visuel */
+        .impact-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .impact-stars {
+            color: #FFD93D;
+        }
+
+        /* Section Agents IA */
+        .agents-section {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.05), rgba(78, 205, 196, 0.05));
+            border: 2px solid rgba(255, 107, 0, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            opacity: 0;
+            animation: fadeInScale 0.8s ease-out 1.2s forwards;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .agents-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #FF6B00;
+        }
+
+        /* Workflow agents */
+        .agents-workflow {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .agent-box {
+            text-align: center;
+            opacity: 0;
+            animation: popIn 0.5s ease-out forwards;
+        }
+
+        .agent-box:nth-child(1) { animation-delay: 1.5s; }
+        .agent-box:nth-child(2) { animation-delay: 1.7s; }
+        .agent-box:nth-child(3) { animation-delay: 1.9s; }
+        .agent-box:nth-child(4) { animation-delay: 2.1s; }
+        .agent-box:nth-child(5) { animation-delay: 2.3s; }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .agent-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .agent-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .agent-task {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .workflow-arrow {
+            font-size: 2rem;
+            color: #FF6B00;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 2s forwards;
+        }
+
+        /* Message récapitulatif */
+        .recap-message {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            font-size: 1rem;
+            line-height: 1.5;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2.5s forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .techniques-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .agents-workflow {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>Techniques <span class="highlight">Avancées</span> de Prompting</h1>
+
+        <div class="techniques-grid">
+            <!-- Chain of Thought -->
+            <div class="technique-card">
+                <span class="level-badge level-basic">Basique</span>
+                <h3 class="technique-title">
+                    <span class="technique-icon">🔗</span>
+                    <span>Chain of Thought</span>
+                </h3>
+                <p class="technique-desc">
+                    Force l'IA à décomposer son raisonnement étape par étape
+                </p>
+                <div class="example-prompt">
+                    "Analysons étape par étape :<br>
+                    1. D'abord, identifions...<br>
+                    2. Ensuite, calculons...<br>
+                    3. Enfin, concluons..."
+                </div>
+                <div class="impact-indicator">
+                    <span>Impact :</span>
+                    <span class="impact-stars">⭐⭐⭐⭐⭐</span>
+                    <span>Précision +40%</span>
+                </div>
+            </div>
+
+            <!-- Few-Shot Learning -->
+            <div class="technique-card">
+                <span class="level-badge level-basic">Basique</span>
+                <h3 class="technique-title">
+                    <span class="technique-icon">📚</span>
+                    <span>Few-Shot Examples</span>
+                </h3>
+                <p class="technique-desc">
+                    Donner 2-3 exemples pour calibrer le style et format
+                </p>
+                <div class="example-prompt">
+                    "Voici 2 exemples du format attendu :<br>
+                    Ex1: Client: ABC Corp | CA: 2M€<br>
+                    Ex2: Client: XYZ Ltd | CA: 5M€<br>
+                    Maintenant, fais pareil pour..."
+                </div>
+                <div class="impact-indicator">
+                    <span>Impact :</span>
+                    <span class="impact-stars">⭐⭐⭐⭐</span>
+                    <span>Cohérence +60%</span>
+                </div>
+            </div>
+
+            <!-- Prompt Chaining -->
+            <div class="technique-card">
+                <span class="level-badge level-advanced">Avancé</span>
+                <h3 class="technique-title">
+                    <span class="technique-icon">⛓️</span>
+                    <span>Prompt Chaining</span>
+                </h3>
+                <p class="technique-desc">
+                    Diviser une tâche complexe en plusieurs prompts séquentiels
+                </p>
+                <div class="example-prompt">
+                    "Prompt 1: Extrais les KPIs<br>
+                    → Output 1<br>
+                    Prompt 2: Analyse les écarts<br>
+                    → Output 2<br>
+                    Prompt 3: Recommande actions"
+                </div>
+                <div class="impact-indicator">
+                    <span>Impact :</span>
+                    <span class="impact-stars">⭐⭐⭐⭐⭐</span>
+                    <span>Qualité +50%</span>
+                </div>
+            </div>
+
+            <!-- Self-Consistency -->
+            <div class="technique-card">
+                <span class="level-badge level-advanced">Avancé</span>
+                <h3 class="technique-title">
+                    <span class="technique-icon">🎯</span>
+                    <span>Self-Consistency</span>
+                </h3>
+                <p class="technique-desc">
+                    Générer plusieurs réponses et prendre la plus cohérente
+                </p>
+                <div class="example-prompt">
+                    "Génère 3 analyses différentes<br>
+                    de cette situation.<br>
+                    Puis synthétise les points<br>
+                    communs en conclusion finale."
+                </div>
+                <div class="impact-indicator">
+                    <span>Impact :</span>
+                    <span class="impact-stars">⭐⭐⭐⭐</span>
+                    <span>Fiabilité +35%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Agents IA -->
+        <div class="agents-section">
+            <h2 class="agents-title">🤖 Les Agents IA : L'Automatisation Intelligente</h2>
+            
+            <p style="text-align: center; margin-bottom: 20px; color: rgba(255,255,255,0.8);">
+                Combinez plusieurs IA spécialisées pour des workflows complexes
+            </p>
+
+            <div class="agents-workflow">
+                <div class="agent-box">
+                    <div class="agent-icon">📊</div>
+                    <div class="agent-name">Analyste</div>
+                    <div class="agent-task">Extract data</div>
+                </div>
+                
+                <div class="workflow-arrow">→</div>
+                
+                <div class="agent-box">
+                    <div class="agent-icon">🧮</div>
+                    <div class="agent-name">Calculateur</div>
+                    <div class="agent-task">Process KPIs</div>
+                </div>
+                
+                <div class="workflow-arrow">→</div>
+                
+                <div class="agent-box">
+                    <div class="agent-icon">✍️</div>
+                    <div class="agent-name">Rédacteur</div>
+                    <div class="agent-task">Write report</div>
+                </div>
+                
+                <div class="workflow-arrow">→</div>
+                
+                <div class="agent-box">
+                    <div class="agent-icon">✅</div>
+                    <div class="agent-name">Validateur</div>
+                    <div class="agent-task">Check quality</div>
+                </div>
+            </div>
+
+            <div class="recap-message">
+                <strong>💡 Chaque agent</strong> = Un prompt optimisé + Une température adaptée<br>
+                <strong>Résultat :</strong> Automatisation complète de processus métiers complexes
+            </div>
+        </div>
+    </div>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>À Vous de Jouer - Mode Expert !</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Achievement unlock effect */
+        .unlock-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(78, 205, 196, 0.1) 0%, transparent 70%);
+            animation: unlockPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes unlockPulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Floating achievement badges */
+        .achievement-float {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.1;
+            animation: floatAround 20s ease-in-out infinite;
+        }
+
+        @keyframes floatAround {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100px, -50px) rotate(90deg); }
+            50% { transform: translate(-50px, -100px) rotate(180deg); }
+            75% { transform: translate(-100px, 50px) rotate(270deg); }
+        }
+
+        /* Container principal */
+        .main-container {
+            text-align: center;
+            z-index: 10;
+            max-width: 1200px;
+            padding: 0 60px;
+        }
+
+        /* Achievement badge */
+        .achievement-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4ECDC4, #44E3D3);
+            color: #0A2540;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(78, 205, 196, 0.5);
+            opacity: 0;
+            animation: badgeDrop 0.8s ease-out forwards;
+        }
+
+        @keyframes badgeDrop {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Titre principal */
+        .main-title {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: titleZoom 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes titleZoom {
+            from {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .title-highlight {
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Challenge box */
+        .challenge-box {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border: 3px solid #FFD93D;
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: challengeReveal 0.8s ease-out 1s forwards;
+        }
+
+        @keyframes challengeReveal {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .challenge-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #FFD93D;
+            margin-bottom: 25px;
+        }
+
+        .challenge-instruction {
+            font-size: 1.8rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .technique-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .technique-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: optionSlide 0.5s ease-out forwards;
+        }
+
+        .technique-option:nth-child(1) { animation-delay: 1.5s; }
+        .technique-option:nth-child(2) { animation-delay: 1.7s; }
+        .technique-option:nth-child(3) { animation-delay: 1.9s; }
+
+        @keyframes optionSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .technique-option:hover {
+            background: rgba(78, 205, 196, 0.2);
+            border-color: #4ECDC4;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(78, 205, 196, 0.3);
+        }
+
+        .technique-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        /* Timer */
+        .timer-container {
+            margin-bottom: 90px;
+            opacity: 0;
+            animation: timerAppear 0.8s ease-out 2.5s forwards;
+        }
+
+        @keyframes timerAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .timer-label {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 70px;
+        }
+
+        .timer-display {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #4ECDC4;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 30px rgba(78, 205, 196, 0.5);
+            position: relative;
+        }
+
+        .timer-ring {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 8px solid rgba(78, 205, 196, 0.2);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .timer-ring-active {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 8px solid transparent;
+            border-top-color: #4ECDC4;
+            border-right-color: #4ECDC4;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            animation: timerRotate 120s linear forwards;
+        }
+
+        @keyframes timerRotate {
+            to { transform: translate(-50%, -50%) rotate(270deg); }
+        }
+
+        /* Go button */
+        .go-button {
+            background: linear-gradient(135deg, #4ECDC4, #44E3D3);
+            color: #0A2540;
+            border: none;
+            padding: 20px 60px;
+            font-size: 2rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: buttonBounce 0.8s ease-out 3s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes buttonBounce {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .go-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(78, 205, 196, 0.5);
+        }
+
+        .go-button:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Motivation particles */
+        .motivation-particle {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+            animation: particleRise 3s ease-out forwards;
+        }
+
+        @keyframes particleRise {
+            from {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-200px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Ready message */
+        .ready-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 6rem;
+            font-weight: 800;
+            color: #FFD93D;
+            text-shadow: 0 0 50px rgba(255, 217, 61, 0.8);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .ready-message.show {
+            animation: readyPop 1s ease-out forwards;
+        }
+
+        @keyframes readyPop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Achievement unlock background -->
+    <div class="unlock-bg"></div>
+
+    <!-- Floating achievements -->
+    <div class="achievement-float" style="left: 10%; top: 15%;">🏆</div>
+    <div class="achievement-float" style="right: 15%; top: 20%; animation-delay: 3s;">⭐</div>
+    <div class="achievement-float" style="left: 20%; bottom: 25%; animation-delay: 6s;">🎯</div>
+    <div class="achievement-float" style="right: 10%; bottom: 20%; animation-delay: 9s;">🚀</div>
+
+    <div class="main-container">
+        <!-- Achievement badge -->
+        <div class="achievement-badge">
+            🏅 Mode Expert Activé 🏅
+        </div>
+
+        <!-- Titre principal -->
+        <h1 class="main-title">
+            DÉFI FINAL avant <span class="title-highlight">Alteryx</span> !
+        </h1>
+
+        <!-- Challenge box -->
+        <div class="challenge-box">
+            <h2 class="challenge-title">🎯 VOTRE MISSION</h2>
+            <p class="challenge-instruction">
+                Reprenez votre cas business...<br>
+                et <strong>BOOSTEZ-LE</strong> avec une technique avancée !
+            </p>
+            
+            <div class="technique-options">
+                <div class="technique-option">
+                    <span class="technique-icon">🧠</span>
+                    Chain-of-Thought
+                </div>
+                <div class="technique-option">
+                    <span class="technique-icon">🎯</span>
+                    Few-Shot Learning
+                </div>
+                <div class="technique-option">
+                    <span class="technique-icon">🔗</span>
+                    Prompt Chaining
+                </div>
+            </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-container">
+            <p class="timer-label">Temps pour impressionner</p>
+            <div style="position: relative; display: inline-block;">
+                <div class="timer-display">2:00</div>
+                <div class="timer-ring"></div>
+                <div class="timer-ring-active"></div>
+            </div>
+        </div>
+
+        <!-- Go button -->
+        <button class="go-button" onclick="startChallenge()">
+            Let's GO ! 🚀
+        </button>
+    </div>
+
+    <!-- Ready message -->
+    <div class="ready-message" id="readyMessage">GO!</div>
+
+    <script>
+        // Particules de motivation continues
+        function createMotivationParticle() {
+            const emojis = ['💪', '🌟', '⚡', '🔥', '✨', '🎯'];
+            const particle = document.createElement('div');
+            particle.className = 'motivation-particle';
+            particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.bottom = '0';
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 3000);
+        }
+
+        setInterval(createMotivationParticle, 500);
+
+        // Gestion du timer
+        let timeLeft = 120; // 2 minutes
+        let timerStarted = false;
+        const timerDisplay = document.querySelector('.timer-display');
+
+        function updateTimer() {
+            if (!timerStarted) return;
+            
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Urgence dans les 30 dernières secondes
+            if (timeLeft <= 30) {
+                timerDisplay.style.color = '#FF6B00';
+                timerDisplay.style.textShadow = '0 0 40px rgba(255, 107, 0, 0.8)';
+                
+                if (timeLeft % 2 === 0) {
+                    timerDisplay.style.transform = 'scale(1.1)';
+                } else {
+                    timerDisplay.style.transform = 'scale(1)';
+                }
+            }
+            
+            if (timeLeft <= 0) {
+                timerDisplay.textContent = "TIME'S UP!";
+                createFinishEffect();
+            }
+        }
+
+        // Démarrer le challenge
+        function startChallenge() {
+            if (timerStarted) return;
+            
+            const button = document.querySelector('.go-button');
+            button.style.display = 'none';
+            
+            // Message GO!
+            const readyMsg = document.getElementById('readyMessage');
+            readyMsg.classList.add('show');
+            
+            // Explosion de particules
+            const rect = button.getBoundingClientRect();
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '8px';
+                particle.style.height = '8px';
+                particle.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4'][Math.floor(Math.random() * 3)];
+                particle.style.borderRadius = '50%';
+                particle.style.left = rect.left + rect.width / 2 + 'px';
+                particle.style.top = rect.top + rect.height / 2 + 'px';
+                particle.style.pointerEvents = 'none';
+                
+                document.body.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = 200 + Math.random() * 200;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(-50%, -50%) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity - 50}%, ${Math.sin(angle) * velocity - 50}%) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1500,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+            
+            // Démarrer le timer
+            timerStarted = true;
+            setInterval(updateTimer, 1000);
+        }
+
+        // Effet de fin
+        function createFinishEffect() {
+            // Feux d'artifice
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    
+                    for (let j = 0; j < 20; j++) {
+                        const particle = document.createElement('div');
+                        particle.style.position = 'absolute';
+                        particle.style.width = '6px';
+                        particle.style.height = '6px';
+                        particle.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6'][Math.floor(Math.random() * 4)];
+                        particle.style.borderRadius = '50%';
+                        particle.style.left = x + 'px';
+                        particle.style.top = y + 'px';
+                        particle.style.pointerEvents = 'none';
+                        
+                        document.body.appendChild(particle);
+                        
+                        const angle = (Math.PI * 2 * j) / 20;
+                        const velocity = 100 + Math.random() * 100;
+                        
+                        particle.animate([
+                            {
+                                transform: 'translate(-50%, -50%) scale(1)',
+                                opacity: 1
+                            },
+                            {
+                                transform: `translate(${Math.cos(angle) * velocity - 50}%, ${Math.sin(angle) * velocity - 50}%) scale(0)`,
+                                opacity: 0
+                            }
+                        ], {
+                            duration: 1500,
+                            easing: 'ease-out'
+                        }).onfinish = () => particle.remove();
+                    }
+                }, i * 100);
+            }
+        }
+
+        // Hover effect sur les options
+        const options = document.querySelectorAll('.technique-option');
+        options.forEach(option => {
+            option.addEventListener('click', function() {
+                options.forEach(o => o.style.background = 'rgba(255, 255, 255, 0.05)');
+                this.style.background = 'rgba(78, 205, 196, 0.3)';
+                this.style.borderColor = '#4ECDC4';
+                
+                // Particules de sélection
+                for (let i = 0; i < 10; i++) {
+                    const particle = document.createElement('div');
+                    particle.textContent = '✓';
+                    particle.style.position = 'absolute';
+                    particle.style.fontSize = '20px';
+                    particle.style.color = '#4ECDC4';
+                    particle.style.pointerEvents = 'none';
+                    
+                    const rect = this.getBoundingClientRect();
+                    const x = rect.left + Math.random() * rect.width;
+                    const y = rect.top + rect.height / 2;
+                    
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+                    
+                    document.body.appendChild(particle);
+                    
+                    particle.animate([
+                        {
+                            transform: 'translateY(0) scale(1)',
+                            opacity: 1
+                        },
+                        {
+                            transform: `translateY(-50px) scale(0)`,
+                            opacity: 0
+                        }
+                    ], {
+                        duration: 1000,
+                        easing: 'ease-out'
+                    }).onfinish = () => particle.remove();
+                }
+            });
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

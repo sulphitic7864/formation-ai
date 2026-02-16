@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moment de Partage</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Spotlight effect */
+        .spotlight {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(78, 205, 196, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: moveSpotlight 10s ease-in-out infinite;
+        }
+
+        @keyframes moveSpotlight {
+            0%, 100% {
+                top: 10%;
+                left: 10%;
+            }
+            25% {
+                top: 20%;
+                left: 70%;
+            }
+            50% {
+                top: 60%;
+                left: 50%;
+            }
+            75% {
+                top: 30%;
+                left: 20%;
+            }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 60px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .share-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Question centrale */
+        .central-question {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border: 2px solid rgba(255, 217, 61, 0.3);
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 50px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            opacity: 0;
+            animation: zoomIn 0.8s ease-out 0.5s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .question-highlight {
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Instructions de partage */
+        .share-instructions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .instruction-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 30px;
+            opacity: 0;
+            animation: slideUp 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .instruction-card:nth-child(1) {
+            animation-delay: 0.8s;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .instruction-card:nth-child(2) {
+            animation-delay: 1s;
+            border: 2px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .instruction-card:nth-child(3) {
+            animation-delay: 1.2s;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .instruction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .instruction-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .instruction-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .instruction-text {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.4;
+        }
+
+        /* Feedback structure */
+        .feedback-guide {
+            background: rgba(78, 205, 196, 0.1);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .feedback-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 20px;
+        }
+
+        .feedback-steps {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .feedback-step {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-step:hover {
+            background: rgba(78, 205, 196, 0.2);
+            transform: scale(1.05);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #4ECDC4;
+            color: #0A2540;
+            border-radius: 50%;
+            line-height: 40px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .step-text {
+            font-size: 1.1rem;
+        }
+
+        /* Particules de célébration */
+        .celebration-particle {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .share-instructions {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .feedback-steps {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .central-question { font-size: 2rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Effet spotlight -->
+    <div class="spotlight"></div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="share-icon">🎤</div>
+            <h1 class="main-title">C'est le moment de BRILLER !</h1>
+            <p class="subtitle">Partagez vos créations avec le groupe</p>
+        </div>
+
+        <!-- Question centrale -->
+        <div class="central-question">
+            Qui a créé un prompt dont il est <span class="question-highlight">FIER</span> ?
+        </div>
+
+        <!-- Instructions de partage -->
+        <div class="share-instructions">
+            <div class="instruction-card">
+                <div class="instruction-icon">📢</div>
+                <h3 class="instruction-title">Présentez</h3>
+                <p class="instruction-text">
+                    Votre défi business<br>
+                    en 30 secondes
+                </p>
+            </div>
+            <div class="instruction-card">
+                <div class="instruction-icon">🎯</div>
+                <h3 class="instruction-title">Partagez</h3>
+                <p class="instruction-text">
+                    Votre prompt R-C-I-F<br>
+                    complet
+                </p>
+            </div>
+            <div class="instruction-card">
+                <div class="instruction-icon">✨</div>
+                <h3 class="instruction-title">Montrez</h3>
+                <p class="instruction-text">
+                    Le résultat obtenu<br>
+                    sur ChatGPT
+                </p>
+            </div>
+        </div>
+
+        <!-- Guide de feedback -->
+        <div class="feedback-guide">
+            <h2 class="feedback-title">🤝 Structure du Feedback Bienveillant</h2>
+            <div class="feedback-steps">
+                <div class="feedback-step">
+                    <div class="step-number">1</div>
+                    <p class="step-text">Célébrer<br>ce qui est BIEN</p>
+                </div>
+                <div class="feedback-step">
+                    <div class="step-number">2</div>
+                    <p class="step-text">Suggérer UNE<br>amélioration</p>
+                </div>
+                <div class="feedback-step">
+                    <div class="step-number">3</div>
+                    <p class="step-text">Demander<br>à la SALLE</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Créer des particules de célébration
+        function createCelebrationParticle() {
+            const emojis = ['👏', '🌟', '💡', '🎉', '✨', '🚀'];
+            const particle = document.createElement('div');
+            particle.className = 'celebration-particle';
+            particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = window.innerHeight + 'px';
+            
+            document.body.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translateY(0) rotate(0deg)',
+                    opacity: 1
+                },
+                {
+                    transform: `translateY(-${window.innerHeight + 100}px) rotate(${Math.random() * 720 - 360}deg)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 5000 + Math.random() * 3000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Générer des particules continuellement
+        setInterval(createCelebrationParticle, 500);
+
+        // Animation de la question centrale
+        const centralQuestion = document.querySelector('.central-question');
+        setInterval(() => {
+            centralQuestion.style.transform = 'scale(1.02)';
+            centralQuestion.style.boxShadow = '0 0 40px rgba(255, 217, 61, 0.4)';
+            
+            setTimeout(() => {
+                centralQuestion.style.transform = 'scale(1)';
+                centralQuestion.style.boxShadow = 'none';
+            }, 500);
+        }, 3000);
+
+        // Effet de brillance sur les cartes
+        const cards = document.querySelectorAll('.instruction-card, .feedback-step');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                for (let i = 0; i < 5; i++) {
+                    createSparkle(card);
+                }
+            });
+        });
+
+        function createSparkle(element) {
+            const sparkle = document.createElement('div');
+            sparkle.style.position = 'absolute';
+            sparkle.style.width = '4px';
+            sparkle.style.height = '4px';
+            sparkle.style.background = '#FFD93D';
+            sparkle.style.borderRadius = '50%';
+            sparkle.style.pointerEvents = 'none';
+            
+            const rect = element.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            
+            element.appendChild(sparkle);
+            
+            sparkle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => sparkle.remove();
+        }
+
+        // Animation des numéros d'étape
+        const stepNumbers = document.querySelectorAll('.step-number');
+        let currentStep = 0;
+
+        setInterval(() => {
+            stepNumbers.forEach((number, index) => {
+                if (index === currentStep) {
+                    number.style.transform = 'scale(1.2)';
+                    number.style.boxShadow = '0 0 20px rgba(78, 205, 196, 0.8)';
+                } else {
+                    number.style.transform = 'scale(1)';
+                    number.style.boxShadow = 'none';
+                }
+            });
+            currentStep = (currentStep + 1) % stepNumbers.length;
+        }, 1500);
+
+        // Effet de spotlight qui suit la souris
+        document.addEventListener('mousemove', (e) => {
+            const spotlight = document.querySelector('.spotlight');
+            const x = e.clientX - 200;
+            const y = e.clientY - 200;
+            
+            spotlight.style.left = x + 'px';
+            spotlight.style.top = y + 'px';
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

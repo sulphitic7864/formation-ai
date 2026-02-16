@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C = Contexte : Le Terrain de Jeu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 60px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Header C */
+        .c-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .giant-c {
+            font-size: 8rem;
+            font-weight: 800;
+            color: #FFD93D;
+            text-shadow: 0 0 30px rgba(255, 217, 61, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .c-definition {
+            text-align: left;
+        }
+
+        .c-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .c-subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Métaphore visuelle */
+        .metaphor-container {
+            background: linear-gradient(135deg, rgba(255, 217, 61, 0.1), rgba(255, 107, 0, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 50px;
+            font-size: 1.6rem;
+            line-height: 1.6;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Comparaison contextes */
+        .contexts-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1s forwards;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        /* Carte contexte */
+        .context-card {
+                background: rgba(255, 255, 255, 0.02);
+                border-radius: 20px;
+                padding: 20px;
+                position: relative;
+                overflow: scroll;
+                max-height: 32rem;
+                transition: all 0.3s ease;
+        }
+
+        .context-card.generic {
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            opacity: 0.8;
+        }
+
+        .context-card.specific {
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(78, 205, 196, 0.2);
+        }
+
+        .context-card:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        /* Label contexte */
+        .context-label {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generic .context-label {
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+        }
+
+        .specific .context-label {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+        }
+
+        /* Prompt contexte */
+        .context-prompt {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        /* Résultat visuel */
+        .result-preview {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .result-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        /* Impact meter */
+        .impact-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .impact-stars {
+            display: flex;
+            gap: 5px;
+        }
+
+        .star {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .star.filled {
+            color: #FFD93D;
+        }
+
+        /* Message clé */
+        .key-insight {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 217, 61, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 1.5s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .insight-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            vertical-align: middle;
+        }
+
+        /* Particules de contexte */
+        .context-particle {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(255, 217, 61, 0.3), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatContext 15s ease-in-out infinite;
+        }
+
+        @keyframes floatContext {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: translate(100px, -100px) scale(1.5);
+                opacity: 0.1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .contexts-comparison {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .giant-c { font-size: 5rem; }
+            .c-title { font-size: 2rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules de contexte -->
+    <div class="context-particle" style="left: 10%; top: 20%; animation-delay: 0s;"></div>
+    <div class="context-particle" style="right: 15%; top: 30%; animation-delay: 3s;"></div>
+    <div class="context-particle" style="left: 20%; bottom: 30%; animation-delay: 6s;"></div>
+    <div class="context-particle" style="right: 10%; bottom: 20%; animation-delay: 9s;"></div>
+
+    <div class="main-container">
+        <!-- Header C -->
+        <div class="c-header">
+            <div class="giant-c">C</div>
+            <div class="c-definition">
+                <h1 class="c-title">= CONTEXTE</h1>
+                <p class="c-subtitle">Le terrain de jeu de votre expert</p>
+            </div>
+        </div>
+
+        <!-- Métaphore -->
+        <div class="metaphor-container">
+            Le contexte, c'est la différence entre<br>
+            opérer dans le noir 🌑 ou en pleine lumière ☀️
+        </div>
+
+        <!-- Comparaison contextes -->
+        <div class="contexts-comparison">
+            <!-- Contexte générique -->
+            <div class="context-card generic">
+                <div class="context-label">😕 Sans contexte</div>
+                <div class="context-prompt">
+                    "Optimise les coûts"
+                </div>
+                <div class="result-preview">
+                    <div class="result-icon">📄</div>
+                    <strong>Résultat :</strong><br>
+                    • Conseils génériques<br>
+                    • Pas adapté à votre situation<br>
+                    • Peu actionnable
+                </div>
+                <div class="impact-indicator">
+                    <span>Pertinence :</span>
+                    <div class="impact-stars">
+                        <span class="star filled">⭐</span>
+                        <span class="star">⭐</span>
+                        <span class="star">⭐</span>
+                        <span class="star">⭐</span>
+                        <span class="star">⭐</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contexte spécifique -->
+            <div class="context-card specific">
+                <div class="context-label">🎯 Avec contexte précis</div>
+                <div class="context-prompt">
+                    "Optimise les coûts.<br>
+                    <strong>Contexte :</strong> PME familiale BTP,<br>
+                    50 salariés, CA 5M€,<br>
+                    marge négative -5% depuis 6 mois,<br>
+                    trésorerie : 2 mois d'avance,<br>
+                    3 gros chantiers en cours"
+                </div>
+                <div class="result-preview">
+                    <div class="result-icon">🎯</div>
+                    <strong>Résultat :</strong><br>
+                    • Plan adapté au BTP<br>
+                    • Actions prioritaires (trésorerie)<br>
+                    • Solutions pour vos 3 chantiers<br>
+                    • Timeline réaliste
+                </div>
+                <div class="impact-indicator">
+                    <span>Pertinence :</span>
+                    <div class="impact-stars">
+                        <span class="star filled">⭐</span>
+                        <span class="star filled">⭐</span>
+                        <span class="star filled">⭐</span>
+                        <span class="star filled">⭐</span>
+                        <span class="star filled">⭐</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message clé -->
+        <div class="key-insight">
+            <span class="insight-icon">🔍</span>
+            Plus votre contexte est RICHE,<br>
+            plus la réponse sera CHIRURGICALE !
+        </div>
+    </div>
+
+    <script>
+        // Animation des cartes au survol
+        const contextCards = document.querySelectorAll('.context-card');
+        contextCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                if (card.classList.contains('specific')) {
+                    // Créer des particules dorées pour le bon contexte
+                    for (let i = 0; i < 10; i++) {
+                        createGoldParticle(card);
+                    }
+                }
+            });
+        });
+
+        function createGoldParticle(element) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = '#FFD93D';
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const rect = element.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            element.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Animation des étoiles
+        const specificStars = document.querySelectorAll('.specific .star');
+        specificStars.forEach((star, index) => {
+            setTimeout(() => {
+                star.style.transform = 'scale(0)';
+                star.style.transition = 'transform 0.3s ease';
+                
+                setTimeout(() => {
+                    star.style.transform = 'scale(1.2)';
+                    setTimeout(() => {
+                        star.style.transform = 'scale(1)';
+                    }, 200);
+                }, 100);
+            }, 1500 + (index * 200));
+        });
+
+        // Effet de brillance sur le message clé
+        const keyInsight = document.querySelector('.key-insight');
+        setInterval(() => {
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 217, 61, 0.2), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            keyInsight.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 2000,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 3000);
+
+        // Animation de frappe pour le contexte spécifique
+        const specificPrompt = document.querySelector('.specific .context-prompt');
+        const originalText = specificPrompt.innerHTML;
+        specificPrompt.innerHTML = '';
+        
+        setTimeout(() => {
+            let charIndex = 0;
+            const typeInterval = setInterval(() => {
+                if (charIndex < originalText.length) {
+                    specificPrompt.innerHTML = originalText.substring(0, charIndex + 1);
+                    charIndex++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 20);
+        }, 1200);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

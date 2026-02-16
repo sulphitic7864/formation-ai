@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Température : Votre Thermostat de Créativité</title>
+    <link rel="stylesheet" href="../../presentation_template.css">
+    <style>
+        /* Styles spécifiques à cette slide */
+        .thermostat-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2vh;
+            padding: 20px 30px;
+            margin: 0 auto;
+            max-width: 68vw;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        /* Thermostat visuel adapté */
+        .thermostat-visual {
+            width: min(21vw, 20vh);
+            height: min(21vw, 20vh);
+            margin: 0 auto 3vh;
+            position: relative;
+        }
+
+        /* Cadran circulaire */
+        .dial {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            box-shadow: 
+                0 0 50px rgba(255, 107, 0, 0.2),
+                inset 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Graduations */
+        .tick {
+            position: absolute;
+            width: 2px;
+            height: 10%;
+            background: rgba(255, 255, 255, 0.3);
+            top: 5%;
+            left: 50%;
+            transform-origin: center 95%;
+        }
+
+        .tick.major {
+            height: 15%;
+            width: 3px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Labels de température */
+        .temp-label {
+            position: absolute;
+            font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+            font-weight: 600;
+            transform: translate(-50%, -50%);
+        }
+
+        .temp-label.cold {
+            top: 85%;
+            left: 15%;
+            color: #4ECDC4;
+        }
+
+        .temp-label.hot {
+            top: 85%;
+            right: 15%;
+            left: auto;
+            transform: translate(50%, -50%);
+            color: #FF6B00;
+        }
+
+        /* Aiguille */
+        .needle-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .needle {
+            position: absolute;
+            width: 4px;
+            height: 40%;
+            background: linear-gradient(to bottom, #FF6B00, #FF8533);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -100%);
+            transform-origin: center bottom;
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.8);
+        }
+
+        .needle-dot {
+            position: absolute;
+            width: 15%;
+            height: 15%;
+            background: radial-gradient(circle, #FF6B00, #FF8533);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 30px rgba(255, 107, 0, 0.6);
+        }
+
+        /* Slider de contrôle */
+        .temperature-slider {
+            width: 100%;
+            max-width: 42vw;
+            margin: 0 auto 3vh;
+            position: relative;
+        }
+
+        .slider-track {
+            width: 100%;
+            height: 1vh;
+            background: linear-gradient(90deg, 
+                #4ECDC4 0%, 
+                #4ECDC4 20%, 
+                #FFD93D 50%, 
+                #FF6B00 80%, 
+                #FF4444 100%
+            );
+            border-radius: 0.5vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .slider-thumb {
+            position: absolute;
+            width: 2.5vh;
+            height: 2.5vh;
+            background: #FFFFFF;
+            border-radius: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            cursor: grab;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .slider-thumb:active {
+            cursor: grabbing;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        /* Valeur affichée */
+        .temperature-value {
+            font-size: clamp(3rem, 5vw, 5rem);
+            font-weight: 800;
+            margin-bottom: 1vh;
+            background: linear-gradient(90deg, #4ECDC4, #FF6B00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        /* Description de l'état */
+        .temperature-description {
+            font-size: clamp(1.2rem, 2vw, 2rem);
+            margin-bottom: 25px;
+            height: 3vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Exemples de comportement */
+        .behavior-examples {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 3vh;
+        }
+
+        .behavior-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5vh;
+            padding: 15px 20px;
+            text-align: left;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 0.6s forwards;
+        }
+
+        .behavior-card.cold {
+            border-color: rgba(78, 205, 196, 0.3);
+        }
+
+        .behavior-card.hot {
+            border-color: rgba(255, 107, 0, 0.3);
+        }
+
+        .card-icon {
+            font-size: clamp(2rem, 3vw, 3rem);
+            margin-bottom: 1vh;
+        }
+
+        .card-title {
+            font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+            font-weight: 600;
+            margin-bottom: 1vh;
+        }
+
+        .cold .card-title {
+            color: #4ECDC4;
+        }
+
+        .hot .card-title {
+            color: #FF6B00;
+        }
+
+        .card-examples {
+            list-style: none;
+            font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .card-examples li:before {
+            content: "→ ";
+            color: #FF6B00;
+            font-weight: 600;
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="slide-header">
+            <h1>La <span class="highlight">Température</span></h1>
+            <p class="subtitle">Votre thermostat de créativité IA</p>
+        </div>
+
+        <div class="slide-content">
+            <div class="thermostat-container">
+                <!-- Thermostat visuel -->
+                <div class="thermostat-visual">
+                    <div class="dial" id="dial">
+                        <!-- Labels -->
+                        <div class="temp-label cold">❄️ 0.0</div>
+                        <div class="temp-label hot">🔥 1.0</div>
+                        
+                        <!-- Aiguille -->
+                        <div class="needle-container" id="needleContainer">
+                            <div class="needle"></div>
+                        </div>
+                        <div class="needle-dot"></div>
+                    </div>
+                </div>
+
+                <!-- Valeur actuelle -->
+                <div class="temperature-value" id="tempValue">0.5</div>
+                <div class="temperature-description" id="tempDescription">Équilibré et professionnel</div>
+
+                <!-- Slider de contrôle -->
+                <div class="temperature-slider">
+                    <div class="slider-track" id="sliderTrack">
+                        <div class="slider-thumb" id="sliderThumb" style="left: 50%"></div>
+                    </div>
+                </div>
+
+                <!-- Exemples de comportement -->
+                <div class="behavior-examples">
+                    <div class="behavior-card cold">
+                        <div class="card-icon">❄️</div>
+                        <h3 class="card-title">Température Basse (0.0 - 0.3)</h3>
+                        <ul class="card-examples">
+                            <li>Précis et factuel</li>
+                            <li>Répétitif et prévisible</li>
+                            <li>Idéal pour : rapports, analyses</li>
+                            <li>Zéro risque, zéro surprise</li>
+                        </ul>
+                    </div>
+
+                    <div class="behavior-card hot">
+                        <div class="card-icon">🔥</div>
+                        <h3 class="card-title">Température Haute (0.7 - 1.0)</h3>
+                        <ul class="card-examples">
+                            <li>Créatif et surprenant</li>
+                            <li>Original et varié</li>
+                            <li>Idéal pour : brainstorming, idées</li>
+                            <li>Plus de risques, plus de magie</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Créer les graduations
+        const dial = document.getElementById('dial');
+        for (let i = 0; i <= 20; i++) {
+            const tick = document.createElement('div');
+            tick.className = i % 5 === 0 ? 'tick major' : 'tick';
+            tick.style.transform = `translateX(-50%) rotate(${-135 + (i * 13.5)}deg)`;
+            dial.appendChild(tick);
+        }
+
+        // Variables du slider
+        const sliderTrack = document.getElementById('sliderTrack');
+        const sliderThumb = document.getElementById('sliderThumb');
+        const needleContainer = document.getElementById('needleContainer');
+        const tempValue = document.getElementById('tempValue');
+        const tempDescription = document.getElementById('tempDescription');
+        
+        let isDragging = false;
+        let currentTemp = 0.5;
+
+        // Descriptions selon la température
+        const descriptions = [
+            { range: [0, 0.2], text: "❄️ Glacial : Ultra précis, zéro créativité" },
+            { range: [0.2, 0.4], text: "🌡️ Froid : Factuel et professionnel" },
+            { range: [0.4, 0.6], text: "⚖️ Équilibré : Le meilleur des deux mondes" },
+            { range: [0.6, 0.8], text: "🌡️ Chaud : Créatif et engageant" },
+            { range: [0.8, 1], text: "🔥 Brûlant : Maximum de créativité !" }
+        ];
+
+        // Fonction pour mettre à jour la température
+        function updateTemperature(value) {
+            currentTemp = Math.max(0, Math.min(1, value));
+            
+            // Mettre à jour le slider
+            const percentage = currentTemp * 100;
+            sliderThumb.style.left = percentage + '%';
+            
+            // Mettre à jour l'aiguille (rotation de -135° à +135°)
+            const rotation = -135 + (currentTemp * 270);
+            needleContainer.style.transform = `rotate(${rotation}deg)`;
+            
+            // Mettre à jour la valeur affichée
+            tempValue.textContent = currentTemp.toFixed(1);
+            
+            // Mettre à jour la description
+            const desc = descriptions.find(d => currentTemp >= d.range[0] && currentTemp <= d.range[1]);
+            tempDescription.textContent = desc ? desc.text : "";
+        }
+
+        // Gestion du slider
+        sliderThumb.addEventListener('mousedown', () => {
+            isDragging = true;
+            sliderThumb.style.cursor = 'grabbing';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            const rect = sliderTrack.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percentage = x / rect.width;
+            
+            updateTemperature(percentage);
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            sliderThumb.style.cursor = 'grab';
+        });
+
+        // Clic sur la piste
+        sliderTrack.addEventListener('click', (e) => {
+            if (isDragging) return;
+            
+            const rect = sliderTrack.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percentage = x / rect.width;
+            
+            updateTemperature(percentage);
+        });
+
+        // Animation initiale
+        setTimeout(() => {
+            updateTemperature(0.5);
+        }, 1000);
+
+        // Support tactile
+        sliderThumb.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            e.preventDefault();
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            
+            const touch = e.touches[0];
+            const rect = sliderTrack.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const percentage = x / rect.width;
+            
+            updateTemperature(percentage);
+        });
+
+        document.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

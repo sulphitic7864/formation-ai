@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combo Ultime - Toutes les Techniques Ensemble !</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Super Saiyan energy effect */
+        .energy-aura {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 0%, rgba(255, 217, 61, 0.05) 30%, transparent 70%);
+            animation: auraPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes auraPulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Lightning bolts */
+        .lightning-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .lightning {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, #FFD93D, transparent);
+            opacity: 0;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 60px;
+            z-index: 10;
+        }
+
+        /* Header épique */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: epicReveal 1s ease-out forwards;
+        }
+
+        @keyframes epicReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.5) rotate(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .power-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+            animation: powerUp 2s ease-in-out infinite;
+        }
+
+        @keyframes powerUp {
+            0%, 100% { 
+                transform: scale(1);
+                filter: drop-shadow(0 0 20px rgba(255, 217, 61, 0.5));
+            }
+            50% { 
+                transform: scale(1.2);
+                filter: drop-shadow(0 0 40px rgba(255, 217, 61, 0.8));
+            }
+        }
+
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D, #4ECDC4);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Formula display */
+        .formula-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 3px solid transparent;
+            border-image: linear-gradient(135deg, #FF6B00, #FFD93D, #4ECDC4, #9B59B6) 1;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            position: relative;
+            opacity: 0;
+            animation: formulaAppear 0.8s ease-out 0.5s forwards;
+            overflow: hidden;
+        }
+
+        @keyframes formulaAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .formula {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .formula-part {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px 25px;
+            opacity: 0;
+            transform: scale(0);
+            animation: partPop 0.5s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .formula-part:nth-child(1) { animation-delay: 1s; color: #FF6B00; border-color: #FF6B00; }
+        .formula-part:nth-child(2) { animation-delay: 1.2s; color: #FFD93D; }
+        .formula-part:nth-child(3) { animation-delay: 1.4s; color: #4ECDC4; border-color: #4ECDC4; }
+        .formula-part:nth-child(4) { animation-delay: 1.6s; color: #FFD93D; }
+        .formula-part:nth-child(5) { animation-delay: 1.8s; color: #9B59B6; border-color: #9B59B6; }
+        .formula-part:nth-child(6) { animation-delay: 2s; color: #FFD93D; }
+        .formula-part:nth-child(7) { animation-delay: 2.2s; color: #FF6B00; border-color: #FF6B00; }
+        .formula-part:nth-child(8) { animation-delay: 2.4s; color: #FFD93D; }
+
+        @keyframes partPop {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .formula-part:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .formula-equals {
+            font-size: 2rem;
+            color: #FFD93D;
+        }
+
+        .formula-result {
+            font-size: 2rem;
+            animation-delay: 2.6s;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D, #4ECDC4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Super prompt example */
+        .super-prompt {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid #4ECDC4;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            opacity: 0;
+            animation: promptReveal 0.8s ease-out 3s forwards;
+            overflow: hidden;
+        }
+
+        @keyframes promptReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .prompt-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FFD93D;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .prompt-content {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .prompt-highlight {
+            background: rgba(78, 205, 196, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Power level meter */
+        .power-meter {
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 4s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .power-label {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 15px;
+        }
+
+        .power-bar-container {
+            width: 600px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .power-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B00, #FFD93D, #4ECDC4, #9B59B6);
+            border-radius: 20px;
+            width: 0%;
+            animation: powerFill 3s ease-out 4.5s forwards;
+            position: relative;
+        }
+
+        @keyframes powerFill {
+            to { width: 100%; }
+        }
+
+        .power-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: powerShine 2s ease-in-out 5.5s infinite;
+        }
+
+        @keyframes powerShine {
+            to { left: 100%; }
+        }
+
+        .power-value {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0A2540;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Achievement unlocked */
+        .achievement {
+            position: fixed;
+            top: 50px;
+            right: -400px;
+            background: linear-gradient(135deg, #0A2540, #1A3550);
+            border: 3px solid #FFD93D;
+            border-radius: 20px;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            animation: achievementSlide 1s ease-out 6s forwards;
+        }
+
+        @keyframes achievementSlide {
+            to { right: 50px; }
+        }
+
+        .achievement-icon {
+            font-size: 3rem;
+            animation: trophySpin 2s ease-in-out infinite;
+        }
+
+        @keyframes trophySpin {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .achievement-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #FFD93D;
+        }
+
+        /* Explosion particles */
+        .explosion-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Energy aura -->
+    <div class="energy-aura"></div>
+    
+    <!-- Lightning container -->
+    <div class="lightning-container" id="lightningContainer"></div>
+
+    <div class="main-container">
+        <!-- Header épique -->
+        <div class="header">
+            <div class="power-icon">🤯</div>
+            <h1 class="main-title">LE COMBO ULTIME !</h1>
+            <p class="subtitle">Préparez-vous à devenir un PROMPT GOD !</p>
+        </div>
+
+        <!-- Formula display -->
+        <div class="formula-container">
+            <div class="formula">
+                <span class="formula-part">R-C-I-F</span>
+                <span class="formula-equals">+</span>
+                <span class="formula-part">Chain-of-Thought</span>
+                <span class="formula-equals">+</span>
+                <span class="formula-part">Few-Shot</span>
+                <span class="formula-equals">+</span>
+                <span class="formula-part">Chaining</span>
+                <span class="formula-equals">=</span>
+                <span class="formula-part formula-result">🚀 POWER MAX</span>
+            </div>
+        </div>
+
+        <!-- Super prompt example -->
+        <div class="super-prompt">
+            <h2 class="prompt-header">💎 SUPER PROMPT : Transformation Retail Digitale</h2>
+            <div class="prompt-content">
+                <span class="prompt-highlight">R</span> : Expert en transformation digitale retail<br>
+                <span class="prompt-highlight">C</span> : Entreprise retail, 500 magasins, -15% CA<br>
+                <span class="prompt-highlight">I</span> : Crée une stratégie complète <strong>EN PENSANT étape par étape</strong><br>
+                <span class="prompt-highlight">F</span> : Dashboard exécutif + roadmap + KPIs<br><br>
+                
+                <strong>AVEC exemples</strong> de transformations réussies (Zara, Sephora, Decathlon)<br>
+                <strong>ET enchaînement</strong> vers plan de communication interne !<br><br>
+                
+                [L'IA devient votre CONSULTANT MCKINSEY PERSONNEL ! 🎯]
+            </div>
+        </div>
+
+        <!-- Power level meter -->
+        <div class="power-meter">
+            <h3 class="power-label">⚡ NIVEAU DE PUISSANCE IA ⚡</h3>
+            <div class="power-bar-container">
+                <div class="power-bar"></div>
+                <span class="power-value">MAX</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement unlocked -->
+    <div class="achievement">
+        <div class="achievement-icon">🏆</div>
+        <div>
+            <div class="achievement-text">ACHIEVEMENT UNLOCKED</div>
+            <div style="color: rgba(255, 255, 255, 0.8);">Prompt Engineer Black Belt</div>
+        </div>
+    </div>
+
+    <script>
+        // Créer des éclairs aléatoires
+        function createLightning() {
+            const container = document.getElementById('lightningContainer');
+            const lightning = document.createElement('div');
+            lightning.className = 'lightning';
+            
+            const startX = Math.random() * window.innerWidth;
+            const startY = 0;
+            const endX = startX + (Math.random() - 0.5) * 200;
+            const endY = window.innerHeight;
+            
+            const distance = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
+            const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+            
+            lightning.style.left = startX + 'px';
+            lightning.style.top = startY + 'px';
+            lightning.style.height = distance + 'px';
+            lightning.style.transform = `rotate(${angle - 90}deg)`;
+            
+            container.appendChild(lightning);
+            
+            lightning.animate([
+                { opacity: 0 },
+                { opacity: 1 },
+                { opacity: 0 }
+            ], {
+                duration: 300,
+                easing: 'ease-out'
+            }).onfinish = () => lightning.remove();
+        }
+
+        // Générer des éclairs périodiquement
+        setInterval(createLightning, 1000);
+
+        // Explosion de particules au chargement
+        setTimeout(() => {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'explosion-particle';
+                particle.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6'][Math.floor(Math.random() * 4)];
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                
+                document.body.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / 50;
+                const velocity = 200 + Math.random() * 300;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(-50%, -50%) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity - 50}%, ${Math.sin(angle) * velocity - 50}%) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 2000,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }, 2800);
+
+        // Animation des parties de la formule
+        const formulaParts = document.querySelectorAll('.formula-part');
+        formulaParts.forEach(part => {
+            part.addEventListener('mouseenter', () => {
+                part.style.transform = 'scale(1.2) rotate(5deg)';
+                part.style.boxShadow = '0 0 30px currentColor';
+                
+                // Créer des étincelles
+                for (let i = 0; i < 8; i++) {
+                    const spark = document.createElement('div');
+                    spark.style.position = 'absolute';
+                    spark.style.width = '4px';
+                    spark.style.height = '4px';
+                    spark.style.background = part.style.color || '#FFD93D';
+                    spark.style.borderRadius = '50%';
+                    spark.style.pointerEvents = 'none';
+                    
+                    const rect = part.getBoundingClientRect();
+                    spark.style.left = rect.left + rect.width / 2 + 'px';
+                    spark.style.top = rect.top + rect.height / 2 + 'px';
+                    
+                    document.body.appendChild(spark);
+                    
+                    const angle = (Math.PI * 2 * i) / 8;
+                    const velocity = 50;
+                    
+                    spark.animate([
+                        {
+                            transform: 'translate(-50%, -50%) scale(1)',
+                            opacity: 1
+                        },
+                        {
+                            transform: `translate(${Math.cos(angle) * velocity - 50}%, ${Math.sin(angle) * velocity - 50}%) scale(0)`,
+                            opacity: 0
+                        }
+                    ], {
+                        duration: 800,
+                        easing: 'ease-out'
+                    }).onfinish = () => spark.remove();
+                }
+            });
+            
+            part.addEventListener('mouseleave', () => {
+                part.style.transform = 'scale(1) rotate(0deg)';
+                part.style.boxShadow = 'none';
+            });
+        });
+
+        // Power surge effect
+        setInterval(() => {
+            const powerIcon = document.querySelector('.power-icon');
+            powerIcon.style.transform = 'scale(1.5) rotate(360deg)';
+            powerIcon.style.filter = 'drop-shadow(0 0 50px rgba(255, 217, 61, 1))';
+            
+            // Créer une onde d'énergie
+            const wave = document.createElement('div');
+            wave.style.position = 'absolute';
+            wave.style.border = '3px solid #FFD93D';
+            wave.style.borderRadius = '50%';
+            wave.style.pointerEvents = 'none';
+            
+            const rect = powerIcon.getBoundingClientRect();
+            wave.style.left = rect.left + rect.width / 2 + 'px';
+            wave.style.top = rect.top + rect.height / 2 + 'px';
+            wave.style.transform = 'translate(-50%, -50%)';
+            
+            document.body.appendChild(wave);
+            
+            wave.animate([
+                {
+                    width: '100px',
+                    height: '100px',
+                    opacity: 1
+                },
+                {
+                    width: '400px',
+                    height: '400px',
+                    opacity: 0
+                }
+            ], {
+                duration: 1500,
+                easing: 'ease-out'
+            }).onfinish = () => wave.remove();
+            
+            setTimeout(() => {
+                powerIcon.style.transform = 'scale(1) rotate(0deg)';
+                powerIcon.style.filter = 'drop-shadow(0 0 20px rgba(255, 217, 61, 0.5))';
+            }, 500);
+        }, 3000);
+
+        // Confetti final
+        setTimeout(() => {
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6'][Math.floor(Math.random() * 4)];
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-20px';
+                confetti.style.pointerEvents = 'none';
+                
+                document.body.appendChild(confetti);
+                
+                confetti.animate([
+                    {
+                        transform: 'translateY(0) rotate(0deg)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translateY(${window.innerHeight + 50}px) rotate(${Math.random() * 720}deg)`,
+                        opacity: 1
+                    }
+                ], {
+                    duration: 5000 + Math.random() * 3000,
+                    delay: Math.random() * 2000,
+                    easing: 'ease-in'
+                }).onfinish = () => confetti.remove();
+            }
+        }, 7000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

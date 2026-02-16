@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formation IA Générative - Prime Analytics × Alteryx</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0A2540 0%, #0A2540 70%, #1a3556 100%);
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Fond professionnel sans particules */
+        .gradient-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(255, 107, 0, 0.05) 0%, transparent 70%);
+            z-index: 1;
+        }
+
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Info formateur - Position absolue en haut à droite */
+        .trainer-info {
+            position: absolute;
+            top: 3vh;
+            right: 3vw;
+            text-align: right;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2s forwards;
+        }
+
+        .trainer-name {
+            font-size: clamp(1rem, 1.5vw, 1.5rem);
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 0.5vh;
+        }
+
+        .trainer-title {
+            font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Contenu centré */
+        .main-content {
+            text-align: center;
+            width: 100%;
+            max-width: 68vw;
+        }
+
+        /* Logos */
+        .logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 0.5s forwards;
+        }
+
+        .logo {
+            height: clamp(3rem, 8vh, 5rem);
+            filter: brightness(0) invert(1);
+        }
+
+        .logo-separator {
+            color: #FF6B00;
+            font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+        }
+
+        /* Titre principal responsive */
+        h1 {
+            font-size: clamp(1.8rem, 3.5vw, 3rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #FFFFFF 0%, #FF6B00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: slideInUp 1s ease-out 0.8s forwards;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Sous-titre */
+        .subtitle {
+            font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 35px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.2s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Countdown - Format horizontal */
+        .countdown-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            padding: 2vh 4vw;
+            background: rgba(255, 107, 0, 0.1);
+            border: 0.2vw solid #FF6B00;
+            border-radius: 10vh;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: pulseIn 1s ease-out 1.5s forwards;
+        }
+
+        @keyframes pulseIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .countdown-label {
+            font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+            font-weight: 500;
+            color: #FF6B00;
+        }
+
+        .countdown-timer {
+            font-size: clamp(1.3rem, 2.5vw, 2.2rem);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #FFFFFF;
+            min-width: 10vw;
+            text-align: center;
+        }
+
+        /* Indicateur de démarrage - Position absolue en bas */
+        .start-indicator {
+            position: absolute;
+            bottom: 5vh;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: fadeInPulse 2s ease-out 2s forwards;
+        }
+
+        @keyframes fadeInPulse {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(1vh);
+            }
+            50% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            100% {
+                opacity: 0.6;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .start-text {
+            font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+            color: rgba(255, 255, 255, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 1vw;
+        }
+
+        .arrow {
+            transition: transform 0.3s ease;
+        }
+        
+        .start-text:hover .arrow {
+            transform: translateY(0.5vh);
+        }
+
+        /* Media queries pour très hautes résolutions */
+        @media (min-width: 2560px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        }
+
+        /* Ajustement pour écrans 4:3 */
+        @media (max-aspect-ratio: 4/3) {
+            h1 {
+                font-size: clamp(2.5rem, 6vw, 5rem);
+            }
+            .subtitle {
+                font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Fond professionnel -->
+    <div class="gradient-overlay"></div>
+
+    <!-- Container principal -->
+    <div class="slide-container">
+        <!-- Info formateur -->
+        <div class="trainer-info">
+            <div class="trainer-name">Majdi Ghorbel</div>
+            <div class="trainer-title">Product Owner Prime AI</div>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="main-content">
+            <!-- Logos -->
+            <div class="logos">
+                <svg class="logo" viewBox="0 0 200 50" fill="currentColor">
+                    <text x="0" y="40" font-family="Inter" font-size="36" font-weight="700">ALTERYX</text>
+                </svg>
+                <span class="logo-separator">×</span>
+                <svg class="logo" viewBox="0 0 200 50" fill="currentColor">
+                    <text x="0" y="40" font-family="Inter" font-size="36" font-weight="700">PRIME</text>
+                </svg>
+            </div>
+
+            <!-- Titre principal -->
+            <h1>Maîtriser l'IA Générative<br>pour Transformer votre Business</h1>
+            
+            <!-- Sous-titre -->
+            <div class="subtitle">Formation Executive - 90 minutes qui changeront votre vision</div>
+            
+            <!-- Countdown -->
+            <div class="countdown-container">
+                <span class="countdown-label">SESSION 1</span>
+                <div class="countdown-timer" id="timer">45:00</div>
+            </div>
+        </div>
+
+        <!-- Indicateur de démarrage -->
+        <div class="start-indicator">
+            <div class="start-text">
+                Prêt à transformer votre approche de l'IA ?
+                <span class="arrow">↓</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Code des particules supprimé pour plus de professionnalisme
+
+        // Countdown timer
+        let timeLeft = 45 * 60; // 45 minutes en secondes
+        const timerElement = document.getElementById('timer');
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft > 0) {
+                timeLeft--;
+                setTimeout(updateTimer, 1000);
+            }
+        }
+        
+        // Démarrer le timer après 3 secondes
+        setTimeout(() => {
+            updateTimer();
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

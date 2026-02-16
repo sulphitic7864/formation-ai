@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisation de l'Attention - Heatmap Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Container principal - RÉDUIT */
+        .main-container {
+            max-width: 900px;
+            width: 100%;
+            padding: 0 40px;
+            text-align: center;
+        }
+
+        /* Titre */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        /* Zone de visualisation */
+        .visualization-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 60px 40px;
+            margin-bottom: 40px;
+            position: relative;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Phrase analysée - RÉDUIT */
+        .sentence {
+            font-size: 1.8rem;
+            font-weight: 500;
+            line-height: 1.8;
+            margin-bottom: 50px;
+            cursor: default;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .word:hover {
+            transform: scale(1.05);
+            background: rgba(255, 107, 0, 0.1);
+        }
+
+        .word.selected {
+            background: rgba(255, 107, 0, 0.3);
+            color: #FFFFFF;
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 107, 0, 0.5);
+        }
+
+        /* Matrice d'attention */
+        .attention-matrix {
+            display: none;
+            margin-top: 40px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .attention-matrix.show {
+            display: block;
+        }
+
+        .matrix-label {
+            font-size: 1.2rem;
+            color: #FF6B00;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Grille de heatmap */
+        .heatmap-grid {
+            display: inline-grid;
+            gap: 3px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+        }
+
+        .heatmap-cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* Couleurs de la heatmap */
+        .heat-0 { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.3); }
+        .heat-1 { background: rgba(255, 107, 0, 0.2); color: rgba(255, 255, 255, 0.6); }
+        .heat-2 { background: rgba(255, 107, 0, 0.4); color: rgba(255, 255, 255, 0.8); }
+        .heat-3 { background: rgba(255, 107, 0, 0.6); color: #FFFFFF; }
+        .heat-4 { background: rgba(255, 107, 0, 0.8); color: #FFFFFF; }
+        .heat-5 { 
+            background: #FF6B00; 
+            color: #0A2540; 
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.8);
+            transform: scale(1.05);
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        /* Labels des axes */
+        .axis-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+        }
+
+        .x-labels, .y-labels {
+            display: flex;
+            gap: 3px;
+        }
+
+        .x-labels {
+            margin-bottom: 10px;
+            padding-left: 80px;
+        }
+
+        .y-labels {
+            flex-direction: column;
+            position: absolute;
+            left: 0;
+            top: 30px;
+        }
+
+        .axis-label {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        /* Connexions visuelles */
+        .connection-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, #FF6B00, transparent);
+            height: 2px;
+            opacity: 0;
+            animation: showLine 0.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes showLine {
+            to { opacity: 0.8; }
+        }
+
+        /* Légende */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 1.5s forwards;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+        }
+
+        /* Instructions */
+        .instructions {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.6);
+            opacity: 0;
+            animation: pulse 2s ease-in-out 2s infinite, fadeIn 0.5s ease-out 2s forwards;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        /* Explication contextuelle */
+        .context-explanation {
+            position: absolute;
+            background: rgba(255, 107, 0, 0.1);
+            border: 1px solid #FF6B00;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 300px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .context-explanation.show {
+            opacity: 1;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sentence { font-size: 1.6rem; }
+            .heatmap-cell { width: 40px; height: 40px; font-size: 0.7rem; }
+            .visualization-container { padding: 40px 20px; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>L'Attention en Action : <span class="highlight">Visualisation Interactive</span></h1>
+        
+        <!-- Annotation narrative -->
+        <p style="font-size: 1.1rem; color: rgba(255,255,255,0.8); margin-bottom: 30px; opacity: 0; animation: fadeIn 0.8s ease-out 0.3s forwards;">
+            💡 <strong>Cliquez sur un mot</strong> pour voir comment l'IA fait le lien entre "cours", "action" et "Total"
+        </p>
+        
+        <div class="visualization-container">
+            <!-- Phrase à analyser -->
+            <div class="sentence">
+                <span class="word" data-index="0">Le</span>
+                <span class="word" data-index="1">cours</span>
+                <span class="word" data-index="2">de</span>
+                <span class="word" data-index="3">l'action</span>
+                <span class="word" data-index="4">Total</span>
+                <span class="word" data-index="5">monte</span>
+                <span class="word" data-index="6">après</span>
+                <span class="word" data-index="7">l'annonce</span>
+            </div>
+
+            <!-- Matrice d'attention -->
+            <div class="attention-matrix" id="attentionMatrix">
+                <div class="matrix-label">Matrice d'Attention - Cliquez sur un mot pour voir ses connexions</div>
+                
+                <!-- Labels X -->
+                <div class="x-labels" id="xLabels"></div>
+                
+                <div style="display: flex; position: relative;">
+                    <!-- Labels Y -->
+                    <div class="y-labels" id="yLabels"></div>
+                    
+                    <!-- Grille de heatmap -->
+                    <div class="heatmap-grid" id="heatmapGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Légende -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box heat-0"></div>
+                <span>Pas de lien</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box heat-2"></div>
+                <span>Lien moyen</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box heat-5"></div>
+                <span>Lien fort</span>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            👆 Cliquez sur n'importe quel mot pour explorer ses connexions
+        </div>
+    </div>
+
+    <!-- Explication contextuelle -->
+    <div class="context-explanation" id="contextExplanation"></div>
+
+    <script>
+        // Mots de la phrase
+        const wordsText = ['Le', 'cours', 'de', "l'action", 'Total', 'monte', 'après', "l'annonce"];
+        
+        // Matrice d'attention (valeurs simulées mais réalistes pour notre phrase financière)
+        const attentionMatrix = [
+            [5, 3, 2, 3, 2, 1, 1, 1], // Le
+            [3, 5, 4, 5, 4, 3, 2, 2], // cours
+            [2, 4, 5, 4, 3, 2, 2, 2], // de
+            [3, 5, 4, 5, 5, 3, 2, 3], // l'action
+            [2, 4, 3, 5, 5, 3, 2, 3], // Total
+            [1, 3, 2, 3, 3, 5, 4, 5], // monte
+            [1, 2, 2, 2, 2, 4, 5, 4], // après
+            [1, 2, 2, 3, 3, 5, 4, 5], // l'annonce
+        ];
+
+        // Explications contextuelles
+        const explanations = {
+            '1-3': "Fort lien : 'cours' + 'action' = contexte boursier",
+            '1-4': "'cours' est lié à 'Total' (l'entreprise)",
+            '3-4': "'l'action Total' forme une unité sémantique",
+            '5-7': "Relation causale : monte après l'annonce",
+            '1-5': "Le cours (sujet) monte (verbe)",
+            '4-7': "L'action Total et l'annonce sont liées",
+            '6-7': "'après l'annonce' = temporalité causale"
+        };
+
+        // Initialisation
+        const words = document.querySelectorAll('.word');
+        const matrixEl = document.getElementById('attentionMatrix');
+        const gridEl = document.getElementById('heatmapGrid');
+        const xLabelsEl = document.getElementById('xLabels');
+        const yLabelsEl = document.getElementById('yLabels');
+
+        // Créer la grille
+        function createGrid() {
+            // Style de la grille
+            gridEl.style.gridTemplateColumns = `repeat(${wordsText.length}, 1fr)`;
+            
+            // Labels X
+            wordsText.forEach(word => {
+                const label = document.createElement('div');
+                label.className = 'axis-label';
+                label.textContent = word;
+                xLabelsEl.appendChild(label);
+            });
+            
+            // Labels Y
+            wordsText.forEach(word => {
+                const label = document.createElement('div');
+                label.className = 'axis-label';
+                label.textContent = word;
+                yLabelsEl.appendChild(label);
+            });
+            
+            // Cellules
+            for (let i = 0; i < wordsText.length; i++) {
+                for (let j = 0; j < wordsText.length; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = `heatmap-cell heat-${attentionMatrix[i][j]}`;
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.textContent = attentionMatrix[i][j];
+                    
+                    // Tooltip au survol
+                    cell.addEventListener('mouseenter', (e) => {
+                        showExplanation(e, i, j);
+                    });
+                    cell.addEventListener('mouseleave', hideExplanation);
+                    
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        // Afficher explication
+        function showExplanation(event, row, col) {
+            const key = `${row}-${col}`;
+            if (explanations[key]) {
+                const explanation = document.getElementById('contextExplanation');
+                explanation.textContent = explanations[key];
+                explanation.style.left = event.pageX + 10 + 'px';
+                explanation.style.top = event.pageY - 50 + 'px';
+                explanation.classList.add('show');
+            }
+        }
+
+        function hideExplanation() {
+            document.getElementById('contextExplanation').classList.remove('show');
+        }
+
+        // Gestion des clics sur les mots
+        words.forEach((word, index) => {
+            word.addEventListener('click', () => {
+                // Reset
+                words.forEach(w => w.classList.remove('selected'));
+                document.querySelectorAll('.connection-line').forEach(line => line.remove());
+                
+                // Sélectionner le mot
+                word.classList.add('selected');
+                
+                // Afficher la matrice
+                matrixEl.classList.add('show');
+                
+                // Mettre en surbrillance les connexions
+                highlightConnections(index);
+                
+                // Créer les lignes de connexion
+                createConnectionLines(word, index);
+            });
+        });
+
+        // Mettre en surbrillance les connexions dans la matrice
+        function highlightConnections(wordIndex) {
+            const cells = document.querySelectorAll('.heatmap-cell');
+            cells.forEach(cell => {
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                
+                if (row === wordIndex || col === wordIndex) {
+                    cell.style.transform = 'scale(1.1)';
+                    cell.style.zIndex = '10';
+                    if (attentionMatrix[row][col] >= 4) {
+                        cell.style.boxShadow = '0 0 20px rgba(255, 107, 0, 0.8)';
+                    }
+                } else {
+                    cell.style.opacity = '0.3';
+                }
+            });
+        }
+
+        // Créer les lignes de connexion visuelles
+        function createConnectionLines(selectedWord, index) {
+            const selectedRect = selectedWord.getBoundingClientRect();
+            const container = document.querySelector('.visualization-container');
+            const containerRect = container.getBoundingClientRect();
+            
+            words.forEach((targetWord, targetIndex) => {
+                if (targetIndex !== index && attentionMatrix[index][targetIndex] >= 4) {
+                    const targetRect = targetWord.getBoundingClientRect();
+                    
+                    const line = document.createElement('div');
+                    line.className = 'connection-line';
+                    
+                    const x1 = selectedRect.left + selectedRect.width / 2 - containerRect.left;
+                    const y1 = selectedRect.top + selectedRect.height / 2 - containerRect.top;
+                    const x2 = targetRect.left + targetRect.width / 2 - containerRect.left;
+                    const y2 = targetRect.top + targetRect.height / 2 - containerRect.top;
+                    
+                    const distance = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                    const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                    
+                    line.style.width = distance + 'px';
+                    line.style.left = x1 + 'px';
+                    line.style.top = y1 + 'px';
+                    line.style.transform = `rotate(${angle}deg)`;
+                    line.style.transformOrigin = 'left center';
+                    line.style.opacity = (attentionMatrix[index][targetIndex] / 5).toString();
+                    
+                    container.appendChild(line);
+                    
+                    // Surligner le mot cible
+                    targetWord.style.background = `rgba(255, 107, 0, ${attentionMatrix[index][targetIndex] / 10})`;
+                }
+            });
+        }
+
+        // Initialiser la grille
+        createGrid();
+
+        // Auto-démo après 3 secondes
+        setTimeout(() => {
+            words[1].click(); // Cliquer sur "cours"
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level Up - Techniques Avancées</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet Matrix background */
+        .matrix-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            font-family: monospace;
+            font-size: 20px;
+            color: #4ECDC4;
+            animation: matrix-fall linear infinite;
+        }
+
+        @keyframes matrix-fall {
+            to {
+                top: 100%;
+            }
+        }
+
+        /* Effet de boss battle */
+        .boss-entrance {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 0%, rgba(255, 107, 0, 0.1) 50%, transparent 100%);
+            animation: boss-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes boss-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.6; }
+        }
+
+        /* Container principal */
+        .main-container {
+            text-align: center;
+            z-index: 10;
+            max-width: 1200px;
+            padding: 0 60px;
+        }
+
+        /* Badge de niveau */
+        .level-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFD93D, #FF6B00);
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0A2540;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: badgeDrop 0.8s ease-out forwards;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 10px 30px rgba(255, 217, 61, 0.5);
+        }
+
+        @keyframes badgeDrop {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Titre principal */
+        .main-title {
+            font-size: 6rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: titleReveal 1s ease-out 0.5s forwards;
+            position: relative;
+        }
+
+        @keyframes titleReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.5) rotate(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .title-text {
+            background: linear-gradient(135deg, #4ECDC4, #44E3D3, #4ECDC4);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Sous-titre */
+        .subtitle {
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 1s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Progress bar */
+        .progress-container {
+            width: 600px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            margin: 0 auto 50px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideIn 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B00, #FFD93D, #4ECDC4);
+            border-radius: 20px;
+            width: 0%;
+            animation: fill-progress 2s ease-out 2s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes fill-progress {
+            to { width: 80%; }
+        }
+
+        .progress-glow {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shine 2s ease-in-out 2.5s infinite;
+        }
+
+        @keyframes shine {
+            to { left: 100%; }
+        }
+
+        .progress-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #FFFFFF;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Techniques cards */
+        .techniques-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .technique-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: cardReveal 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .technique-card:nth-child(1) { animation-delay: 2.5s; }
+        .technique-card:nth-child(2) { animation-delay: 2.7s; }
+        .technique-card:nth-child(3) { animation-delay: 2.9s; }
+
+        @keyframes cardReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .technique-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #4ECDC4;
+            box-shadow: 0 20px 40px rgba(78, 205, 196, 0.3);
+        }
+
+        .technique-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .technique-card:nth-child(1) .technique-icon { animation-delay: 0s; }
+        .technique-card:nth-child(2) .technique-icon { animation-delay: 1s; }
+        .technique-card:nth-child(3) .technique-icon { animation-delay: 2s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .technique-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #FFD93D;
+            margin-bottom: 10px;
+        }
+
+        .technique-desc {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.4;
+        }
+
+        /* Power level indicator */
+        .power-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.9rem;
+            color: #4ECDC4;
+            font-weight: 700;
+        }
+
+        /* Lightning effects */
+        .lightning {
+            position: absolute;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, #FFD93D, transparent);
+            opacity: 0;
+            animation: lightning-strike 0.3s ease-out;
+        }
+
+        @keyframes lightning-strike {
+            0% { opacity: 0; transform: scaleY(0); }
+            50% { opacity: 1; transform: scaleY(1); }
+            100% { opacity: 0; transform: scaleY(1); }
+        }
+
+        /* Call to action */
+        .cta-message {
+            margin-top: 50px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4ECDC4;
+            opacity: 0;
+            animation: pulse 2s ease-in-out 3.5s infinite, fadeIn 0.8s ease-out 3.5s forwards;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Matrix background -->
+    <div class="matrix-bg" id="matrixBg"></div>
+    
+    <!-- Boss entrance effect -->
+    <div class="boss-entrance"></div>
+
+    <div class="main-container">
+        <!-- Level badge -->
+        <div class="level-badge">
+            ⚡ NIVEAU EXPERT UNLOCKED ⚡
+        </div>
+
+        <!-- Titre principal -->
+        <h1 class="main-title">
+            <span class="title-text">LEVEL UP!</span>
+        </h1>
+
+        <!-- Sous-titre -->
+        <p class="subtitle">
+            Vous pensiez maîtriser l'IA ? Attendez de voir ÇA !
+        </p>
+
+        <!-- Progress bar -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-glow"></div>
+            </div>
+            <div class="progress-label">Maîtrise IA : 80%</div>
+        </div>
+
+        <!-- Techniques cards -->
+        <div class="techniques-container">
+            <div class="technique-card">
+                <div class="power-indicator">+50% Power</div>
+                <div class="technique-icon">🧠</div>
+                <h3 class="technique-name">Chain-of-Thought</h3>
+                <p class="technique-desc">
+                    Force l'IA à raisonner<br>étape par étape
+                </p>
+            </div>
+
+            <div class="technique-card">
+                <div class="power-indicator">+40% Power</div>
+                <div class="technique-icon">🎯</div>
+                <h3 class="technique-name">Few-Shot Learning</h3>
+                <p class="technique-desc">
+                    Apprend par l'exemple<br>en 2-3 demos
+                </p>
+            </div>
+
+            <div class="technique-card">
+                <div class="power-indicator">+60% Power</div>
+                <div class="technique-icon">🔗</div>
+                <h3 class="technique-name">Prompt Chaining</h3>
+                <p class="technique-desc">
+                    Enchaîne les prompts<br>pour des résultats complexes
+                </p>
+            </div>
+        </div>
+
+        <!-- Call to action -->
+        <p class="cta-message">
+            🚀 Prêt pour devenir un PROMPT NINJA ?
+        </p>
+    </div>
+
+    <script>
+        // Créer l'effet Matrix
+        function createMatrixRain() {
+            const matrix = document.getElementById('matrixBg');
+            const columns = Math.floor(window.innerWidth / 20);
+            
+            for (let i = 0; i < columns; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = i * 20 + 'px';
+                column.style.animationDuration = (5 + Math.random() * 10) + 's';
+                column.style.animationDelay = Math.random() * 5 + 's';
+                
+                // Générer du texte aléatoire
+                let text = '';
+                for (let j = 0; j < 50; j++) {
+                    text += Math.random() > 0.5 ? '1' : '0';
+                    text += '<br>';
+                }
+                column.innerHTML = text;
+                
+                matrix.appendChild(column);
+            }
+        }
+
+        createMatrixRain();
+
+        // Lightning effects aléatoires
+        function createLightning() {
+            const lightning = document.createElement('div');
+            lightning.className = 'lightning';
+            lightning.style.left = Math.random() * window.innerWidth + 'px';
+            lightning.style.top = Math.random() * window.innerHeight + 'px';
+            lightning.style.transform = `rotate(${Math.random() * 360}deg)`;
+            
+            document.body.appendChild(lightning);
+            
+            setTimeout(() => lightning.remove(), 300);
+        }
+
+        // Déclencher des éclairs périodiquement
+        setInterval(createLightning, 2000);
+
+        // Effet de particules au survol des cartes
+        const cards = document.querySelectorAll('.technique-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                createCardParticles(card);
+            });
+        });
+
+        function createCardParticles(card) {
+            const colors = ['#FF6B00', '#FFD93D', '#4ECDC4'];
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.borderRadius = '50%';
+                particle.style.pointerEvents = 'none';
+                
+                const rect = card.getBoundingClientRect();
+                const x = Math.random() * rect.width;
+                const y = Math.random() * rect.height;
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                card.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / 15;
+                const velocity = 50 + Math.random() * 50;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity}px, ${Math.sin(angle) * velocity}px) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1000,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // Animation du badge
+        const badge = document.querySelector('.level-badge');
+        setInterval(() => {
+            badge.style.transform = 'scale(1.1)';
+            badge.style.boxShadow = '0 15px 40px rgba(255, 217, 61, 0.8)';
+            
+            setTimeout(() => {
+                badge.style.transform = 'scale(1)';
+                badge.style.boxShadow = '0 10px 30px rgba(255, 217, 61, 0.5)';
+            }, 300);
+        }, 3000);
+
+        // Effet "power up" au chargement
+        setTimeout(() => {
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed';
+            flash.style.top = '0';
+            flash.style.left = '0';
+            flash.style.width = '100%';
+            flash.style.height = '100%';
+            flash.style.background = 'radial-gradient(circle, rgba(255, 217, 61, 0.3), transparent)';
+            flash.style.pointerEvents = 'none';
+            flash.style.zIndex = '100';
+            
+            document.body.appendChild(flash);
+            
+            flash.animate([
+                { opacity: 0 },
+                { opacity: 1 },
+                { opacity: 0 }
+            ], {
+                duration: 500,
+                easing: 'ease-out'
+            }).onfinish = () => flash.remove();
+        }, 2000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

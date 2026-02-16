@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Interactive - ChatGPT Comprend-il ?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Fond statique professionnel */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255, 107, 0, 0.03) 0%, transparent 70%);
+        }
+
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(2vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Container question centré */
+        .question-container {
+            text-align: center;
+            width: 100%;
+            max-width: 68vw;
+        }
+
+        /* Icône ChatGPT responsive */
+        .chatgpt-icon {
+            width: clamp(6rem, 10vw, 10rem);
+            height: clamp(6rem, 10vw, 10rem);
+            margin: 0 auto 3vh;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .chatgpt-icon:hover {
+            transform: translateY(-0.5vh);
+        }
+
+        .chatgpt-icon svg {
+            width: 60%;
+            height: 60%;
+            fill: #FFFFFF;
+        }
+
+        /* Question principale responsive */
+        h1 {
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            opacity: 0;
+            animation: slideIn 0.8s ease-out 0.3s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-3vw);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .highlight {
+            color: #FF6B00;
+            position: relative;
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: -0.3vh;
+            left: 0;
+            width: 100%;
+            height: 0.3vh;
+            background: #FF6B00;
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: underline 0.8s ease-out 1s forwards;
+        }
+
+        @keyframes underline {
+            to { transform: scaleX(1); }
+        }
+
+        /* Options de réponse - Grid horizontal optimisé */
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 59vw;
+            margin: 0 auto;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 0.2vw solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5vw;
+            padding: 2.5vh 2vw;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 0.5s ease-out forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 12vh;
+        }
+
+        .option:nth-child(1) { animation-delay: 1.2s; }
+        .option:nth-child(2) { animation-delay: 1.3s; }
+        .option:nth-child(3) { animation-delay: 1.4s; }
+        .option:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(2vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(255, 107, 0, 0.1));
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .option:hover {
+            border-color: #FF6B00;
+            transform: translateY(-0.5vh);
+            box-shadow: 0 1vh 3vh rgba(255, 107, 0, 0.2);
+        }
+
+        .option:hover::before {
+            transform: translateX(0);
+        }
+
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(2.5rem, 4vw, 4rem);
+            height: clamp(2.5rem, 4vw, 4rem);
+            background: #FF6B00;
+            color: #0A2540;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            margin-bottom: 1.5vh;
+        }
+
+        .option-text {
+            font-size: clamp(0.85rem, 1.3vw, 1.2rem);
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Instruction de vote - Position absolue en bas */
+        .vote-instruction {
+            position: absolute;
+            bottom: 10vh;
+            font-size: clamp(1rem, 1.8vw, 1.5rem);
+            color: rgba(255, 255, 255, 0.6);
+            opacity: 0;
+            animation: pulse 2s ease-in-out 2s infinite, fadeIn 0.5s ease-out 2s forwards;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        /* Effet de sélection */
+        .option.selected {
+            background: rgba(255, 107, 0, 0.2);
+            border-color: #FF6B00;
+            transform: scale(1.05);
+        }
+
+        .option.selected .option-text {
+            color: #FFFFFF;
+        }
+
+        /* Compteur de votes (caché par défaut) */
+        .vote-counter {
+            position: absolute;
+            top: 1vh;
+            right: 1vw;
+            background: rgba(255, 107, 0, 0.8);
+            color: #FFFFFF;
+            padding: 0.5vh 1.5vw;
+            border-radius: 2vw;
+            font-size: clamp(0.7rem, 1.2vw, 1rem);
+            font-weight: 600;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s;
+        }
+
+        .option.show-votes .vote-counter {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Media queries pour très grandes résolutions */
+        @media (min-width: 2560px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        }
+
+        /* Ajustements pour écrans 4:3 */
+        @media (max-aspect-ratio: 4/3) {
+            .options {
+                max-width: 72vw;
+                gap: 1.5vw;
+            }
+            .option {
+                min-height: 9vh;
+            }
+        }
+
+        /* Ajustement pour petits écrans (présentation sur laptop) */
+        @media (max-height: 800px) {
+            h1 {
+                font-size: clamp(2rem, 4vw, 3rem);
+                margin-bottom: 30px;
+            }
+            .chatgpt-icon {
+                width: clamp(5rem, 8vw, 8rem);
+                height: clamp(5rem, 8vw, 8rem);
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="question-container">
+            <!-- Icône ChatGPT stylisée -->
+            <div class="chatgpt-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                </svg>
+            </div>
+
+            <!-- Question principale -->
+            <h1>
+                Est-ce que ChatGPT<br>
+                <span class="highlight">COMPREND</span> ce qu'il écrit ?
+            </h1>
+
+            <!-- Options de réponse -->
+            <div class="options">
+                <div class="option" data-option="A">
+                    <div class="option-letter">A</div>
+                    <div class="option-text">Oui, il comprend tout</div>
+                    <div class="vote-counter">0 votes</div>
+                </div>
+
+                <div class="option" data-option="B">
+                    <div class="option-letter">B</div>
+                    <div class="option-text">Non, c'est juste des statistiques</div>
+                    <div class="vote-counter">0 votes</div>
+                </div>
+
+                <div class="option" data-option="C">
+                    <div class="option-letter">C</div>
+                    <div class="option-text">Ça dépend du contexte</div>
+                    <div class="vote-counter">0 votes</div>
+                </div>
+
+                <div class="option" data-option="D">
+                    <div class="option-letter">D</div>
+                    <div class="option-text">Je ne sais pas</div>
+                    <div class="vote-counter">0 votes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instruction de vote -->
+    <div class="vote-instruction">
+        👋 Levez la main pour voter !
+    </div>
+
+    <script>
+        // Simulation de sélection pour la démo
+        const options = document.querySelectorAll('.option');
+        
+        options.forEach(option => {
+            option.addEventListener('click', function() {
+                // Retirer la sélection précédente
+                options.forEach(opt => opt.classList.remove('selected'));
+                // Ajouter la sélection
+                this.classList.add('selected');
+            });
+        });
+
+        // Fonction pour simuler l'affichage des votes (à utiliser pendant la présentation)
+        function showVotes(votesA, votesB, votesC, votesD) {
+            const votes = [votesA, votesB, votesC, votesD];
+            options.forEach((option, index) => {
+                option.classList.add('show-votes');
+                option.querySelector('.vote-counter').textContent = votes[index] + ' votes';
+            });
+        }
+
+        // Fonction pour révéler la bonne réponse
+        function revealAnswer() {
+            options.forEach(option => {
+                if (option.dataset.option === 'B') {
+                    option.classList.add('selected');
+                    option.style.background = 'rgba(76, 205, 196, 0.2)';
+                    option.style.borderColor = '#4ECDC4';
+                } else {
+                    option.style.opacity = '0.3';
+                }
+            });
+        }
+
+        // Pour la démo : 
+        // - Appeler showVotes(3, 8, 4, 1) après le vote
+        // - Appeler revealAnswer() pour révéler la réponse
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

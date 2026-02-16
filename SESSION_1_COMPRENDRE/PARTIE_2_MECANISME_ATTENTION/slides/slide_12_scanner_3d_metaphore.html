@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métaphore du Scanner 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Grid background animé */
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 107, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 0, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 10s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes gridMove {
+            from { transform: translate(0, 0); }
+            to { transform: translate(50px, 50px); }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+            z-index: 10;
+        }
+
+        /* Titre */
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        /* Container de comparaison */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        /* Section scanner */
+        .scanner-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideIn 0.8s ease-out 0.5s forwards;
+        }
+
+        .scanner-section.medical {
+            animation-delay: 0.5s;
+        }
+
+        .scanner-section.ai {
+            animation-delay: 0.8s;
+            border-color: rgba(255, 107, 0, 0.3);
+            background: rgba(255, 107, 0, 0.02);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Titre de section */
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .medical .section-title {
+            color: #4ECDC4;
+        }
+
+        .ai .section-title {
+            color: #FF6B00;
+        }
+
+        /* Visualisation scanner */
+        .scanner-visual {
+            height: 300px;
+            position: relative;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Scanner médical */
+        .medical-scanner {
+            width: 200px;
+            height: 200px;
+            position: relative;
+        }
+
+        .scan-object {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .scan-layer {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4ECDC4, transparent);
+            left: 0;
+            opacity: 0;
+            animation: scanLine 3s ease-in-out infinite;
+        }
+
+        .scan-layer:nth-child(2) { animation-delay: 0.3s; }
+        .scan-layer:nth-child(3) { animation-delay: 0.6s; }
+        .scan-layer:nth-child(4) { animation-delay: 0.9s; }
+        .scan-layer:nth-child(5) { animation-delay: 1.2s; }
+
+        @keyframes scanLine {
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        /* Scanner IA */
+        .ai-scanner {
+            width: 250px;
+            height: 250px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate3D 10s linear infinite;
+        }
+
+        @keyframes rotate3D {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        .text-3d {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .scan-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            border-radius: 50%;
+            opacity: 0;
+            animation: pulseRing 2s ease-out infinite;
+        }
+
+        .scan-ring:nth-child(2) { animation-delay: 0.5s; }
+        .scan-ring:nth-child(3) { animation-delay: 1s; }
+        .scan-ring:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes pulseRing {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Étapes d'analyse */
+        .analysis-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            opacity: 0;
+            animation: fadeInStep 0.5s ease-out forwards;
+        }
+
+        .medical .step:nth-child(1) { animation-delay: 1.5s; }
+        .medical .step:nth-child(2) { animation-delay: 1.7s; }
+        .medical .step:nth-child(3) { animation-delay: 1.9s; }
+        .medical .step:nth-child(4) { animation-delay: 2.1s; }
+
+        .ai .step:nth-child(1) { animation-delay: 1.8s; }
+        .ai .step:nth-child(2) { animation-delay: 2s; }
+        .ai .step:nth-child(3) { animation-delay: 2.2s; }
+        .ai .step:nth-child(4) { animation-delay: 2.4s; }
+
+        @keyframes fadeInStep {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .step-number {
+            width: 35px;
+            height: 35px;
+            background: #4ECDC4;
+            color: #0A2540;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .ai .step-number {
+            background: #FF6B00;
+        }
+
+        .step-text {
+            font-size: 1.1rem;
+            line-height: 1.4;
+        }
+
+        /* Message de conclusion */
+        .conclusion {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 3s forwards;
+        }
+
+        .conclusion-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .comparison-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .section-title { font-size: 1.5rem; }
+            .scanner-section { padding: 30px; }
+            .step-text { font-size: 1rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Grid background -->
+    <div class="grid-bg"></div>
+
+    <div class="main-container">
+        <h1>Comprendre l'IA comme un <span class="highlight">Scanner 3D</span></h1>
+
+        <div class="comparison-container">
+            <!-- Scanner médical -->
+            <div class="scanner-section medical">
+                <h2 class="section-title">🏥 Scanner Médical</h2>
+                
+                <div class="scanner-visual">
+                    <div class="medical-scanner">
+                        <div class="scan-object">🧠</div>
+                        <div class="scan-layer"></div>
+                        <div class="scan-layer"></div>
+                        <div class="scan-layer"></div>
+                        <div class="scan-layer"></div>
+                        <div class="scan-layer"></div>
+                    </div>
+                </div>
+
+                <div class="analysis-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Radiographie : structure osseuse</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Scanner : tissus et organes</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">IRM : détails fins</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">Image 3D complète</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scanner IA -->
+            <div class="scanner-section ai">
+                <h2 class="section-title">🤖 Scanner GPT-4</h2>
+                
+                <div class="scanner-visual">
+                    <div class="ai-scanner">
+                        <div class="scan-ring"></div>
+                        <div class="scan-ring"></div>
+                        <div class="scan-ring"></div>
+                        <div class="scan-ring"></div>
+                        <div class="text-3d">Analyse<br>des<br>résultats</div>
+                    </div>
+                </div>
+
+                <div class="analysis-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Couches 1-3 : Structure grammaticale</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Couches 4-6 : Relations syntaxiques</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">Couches 7-9 : Sens profond</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">Couches 10-12 : Compréhension 3D</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="conclusion">
+            <p class="conclusion-text">
+                12 couches × 8 têtes = Une compréhension multidimensionnelle !
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Effet de particules pour le scanner médical
+        const medicalScanner = document.querySelector('.medical-scanner');
+        
+        function createMedicalParticle() {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '3px';
+            particle.style.height = '3px';
+            particle.style.background = '#4ECDC4';
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 80;
+            const x = Math.cos(angle) * radius + 100;
+            const y = Math.sin(angle) * radius + 100;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            medicalScanner.appendChild(particle);
+            
+            particle.animate([
+                { 
+                    transform: 'scale(0) translate(0, 0)',
+                    opacity: 0
+                },
+                {
+                    transform: 'scale(1) translate(0, 0)',
+                    opacity: 1
+                },
+                {
+                    transform: `scale(0) translate(${Math.cos(angle) * 50}px, ${Math.sin(angle) * 50}px)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 2000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Effet de données pour le scanner IA
+        const aiScanner = document.querySelector('.ai-scanner');
+        
+        function createDataStream() {
+            const stream = document.createElement('div');
+            stream.style.position = 'absolute';
+            stream.style.width = '1px';
+            stream.style.height = '20px';
+            stream.style.background = 'linear-gradient(to bottom, transparent, #FF6B00, transparent)';
+            stream.style.pointerEvents = 'none';
+            
+            const angle = Math.random() * Math.PI * 2;
+            const startRadius = 150;
+            const x = Math.cos(angle) * startRadius + 125;
+            const y = Math.sin(angle) * startRadius + 125;
+            
+            stream.style.left = x + 'px';
+            stream.style.top = y + 'px';
+            stream.style.transform = `rotate(${angle}rad)`;
+            
+            aiScanner.appendChild(stream);
+            
+            stream.animate([
+                { 
+                    transform: `rotate(${angle}rad) translateY(0)`,
+                    opacity: 0
+                },
+                {
+                    opacity: 1
+                },
+                {
+                    transform: `rotate(${angle}rad) translateY(-${startRadius}px)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1500,
+                easing: 'linear'
+            }).onfinish = () => stream.remove();
+        }
+
+        // Créer des effets périodiquement
+        setInterval(() => {
+            if (Math.random() > 0.5) createMedicalParticle();
+            if (Math.random() > 0.3) createDataStream();
+        }, 200);
+
+        // Animation continue du texte 3D
+        const text3d = document.querySelector('.text-3d');
+        setInterval(() => {
+            text3d.style.color = text3d.style.color === '#FF6B00' ? '#FFFFFF' : '#FF6B00';
+        }, 2000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

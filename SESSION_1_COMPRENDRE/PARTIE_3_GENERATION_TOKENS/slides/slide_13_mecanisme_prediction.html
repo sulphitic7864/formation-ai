@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comment l'IA Choisit ses Mots</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Particules flottantes */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 107, 0, 0.6);
+            border-radius: 50%;
+            animation: float 10s linear infinite;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100px) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* Container principal - RÉDUIT */
+        .main-container {
+            max-width: 900px;
+            width: 100%;
+            padding: 0 40px;
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* Titre - RÉDUIT */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        /* Container de démonstration */
+        .demo-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* Phrase en cours - RÉDUIT */
+        .sentence-container {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .written-text {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em;
+            background: #FF6B00;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Cerveau IA */
+        .ai-brain {
+            position: absolute;
+            top: -60px;
+            right: 50px;
+            width: 100px;
+            height: 100px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 1s forwards;
+        }
+
+        .brain-icon {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FF6B00, #FF8533);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .thinking-bubbles {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 107, 0, 0.3);
+            border-radius: 50%;
+            animation: bubbleUp 3s ease-out infinite;
+        }
+
+        .bubble:nth-child(1) {
+            width: 10px;
+            height: 10px;
+            animation-delay: 0s;
+        }
+
+        .bubble:nth-child(2) {
+            width: 15px;
+            height: 15px;
+            animation-delay: 1s;
+        }
+
+        .bubble:nth-child(3) {
+            width: 8px;
+            height: 8px;
+            animation-delay: 2s;
+        }
+
+        @keyframes bubbleUp {
+            from {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+            }
+            to {
+                transform: translate(30px, -50px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Options de mots */
+        .word-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .word-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            min-width: 180px;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .word-option:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 107, 0, 0.5);
+            background: rgba(255, 107, 0, 0.05);
+        }
+
+        .word-option.selected {
+            border-color: #FF6B00;
+            background: rgba(255, 107, 0, 0.1);
+            transform: scale(1.05);
+        }
+
+        .word-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .probability {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #FF6B00;
+            margin-bottom: 10px;
+        }
+
+        .probability-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B00, #FF8533);
+            border-radius: 4px;
+            transition: width 1s ease-out;
+            width: 0;
+        }
+
+        /* Dés de probabilité */
+        .dice-container {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 2s forwards;
+        }
+
+        .dice {
+            width: 50px;
+            height: 50px;
+            background: #0A2540;
+            border: 2px solid #FF6B00;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: roll 1s ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes roll {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        /* Message explicatif */
+        .explanation {
+            margin-top: 40px;
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2.5s forwards;
+        }
+
+        /* Flèche animée */
+        .arrow-down {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: #FF6B00;
+            animation: bounce 2s ease-in-out infinite;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 3s forwards, bounce 2s ease-in-out 3.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .sentence-container { font-size: 1.5rem; }
+            .word-options { 
+                flex-direction: column; 
+                gap: 20px;
+            }
+            .word-option { min-width: auto; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules -->
+    <div class="particles" id="particles"></div>
+
+    <div class="main-container">
+        <h1>Après l'analyse... <span class="highlight">le choix des mots</span></h1>
+
+        <!-- Annotation narrative -->
+        <p style="font-size: 1.1rem; color: rgba(255,255,255,0.8); margin-bottom: 30px; opacity: 0; animation: fadeIn 0.8s ease-out 0.3s forwards;">
+            🎯 <strong>L'IA calcule les probabilités</strong> pour chaque mot possible, puis lance les dés pondérés
+        </p>
+
+        <div class="demo-container">
+            <!-- Cerveau IA -->
+            <div class="ai-brain">
+                <div class="brain-icon">🧠</div>
+                <div class="thinking-bubbles">
+                    <div class="bubble"></div>
+                    <div class="bubble"></div>
+                    <div class="bubble"></div>
+                </div>
+            </div>
+
+            <!-- Phrase en cours -->
+            <div class="sentence-container">
+                <span class="written-text">Le cours de l'action Total monte après l'annonce</span>
+                <span class="cursor"></span>
+            </div>
+
+            <!-- Options de mots avec probabilités -->
+            <div class="word-options">
+                <div class="word-option" data-prob="35">
+                    <div class="word-text">des résultats</div>
+                    <div class="probability">35%</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill" style="--width: 35%"></div>
+                    </div>
+                </div>
+
+                <div class="word-option" data-prob="25">
+                    <div class="word-text">du dividende</div>
+                    <div class="probability">25%</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill" style="--width: 25%"></div>
+                    </div>
+                </div>
+
+                <div class="word-option" data-prob="20">
+                    <div class="word-text">du PDG</div>
+                    <div class="probability">20%</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill" style="--width: 20%"></div>
+                    </div>
+                </div>
+
+                <div class="word-option" data-prob="20">
+                    <div class="word-text">surprise</div>
+                    <div class="probability">20%</div>
+                    <div class="probability-bar">
+                        <div class="probability-fill" style="--width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dés de probabilité -->
+            <div class="dice-container">
+                <div class="dice" style="--delay: 0s">🎲</div>
+                <div class="dice" style="--delay: 0.3s">🎲</div>
+                <div class="dice" style="--delay: 0.6s">🎲</div>
+            </div>
+
+            <!-- Message explicatif -->
+            <div class="explanation">
+                L'IA voit toutes les possibilités et leurs probabilités.<br>
+                Mais comment fait-elle pour <span class="highlight">choisir</span> ?
+            </div>
+
+            <!-- Flèche vers le bas -->
+            <div class="arrow-down">↓</div>
+        </div>
+    </div>
+
+    <script>
+        // Générer des particules
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Animer les barres de probabilité
+        setTimeout(() => {
+            const fills = document.querySelectorAll('.probability-fill');
+            fills.forEach(fill => {
+                const width = fill.style.getPropertyValue('--width');
+                fill.style.width = width;
+            });
+        }, 2000);
+
+        // Sélection aléatoire d'un mot (simulation)
+        const options = document.querySelectorAll('.word-option');
+        let selectedIndex = 0;
+
+        function selectRandomWord() {
+            // Retirer la sélection précédente
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Calculer la sélection basée sur les probabilités
+            const rand = Math.random() * 100;
+            let cumulative = 0;
+            
+            for (let i = 0; i < options.length; i++) {
+                cumulative += parseInt(options[i].dataset.prob);
+                if (rand <= cumulative) {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+            
+            // Appliquer la sélection
+            options[selectedIndex].classList.add('selected');
+            
+            // Mettre à jour le texte
+            const selectedWord = options[selectedIndex].querySelector('.word-text').textContent;
+            setTimeout(() => {
+                const writtenText = document.querySelector('.written-text');
+                writtenText.textContent += ' ' + selectedWord;
+            }, 500);
+        }
+
+        // Démarrer la sélection après 3 secondes
+        setTimeout(() => {
+            selectRandomWord();
+            // Répéter toutes les 5 secondes
+            setInterval(selectRandomWord, 5000);
+        }, 3000);
+
+        // Animation de pensée du cerveau
+        setInterval(() => {
+            const brain = document.querySelector('.brain-icon');
+            brain.style.filter = `hue-rotate(${Math.random() * 30}deg)`;
+        }, 2000);
+
+        // Effet de survol sur les options
+        options.forEach(option => {
+            option.addEventListener('mouseenter', () => {
+                const prob = option.querySelector('.probability');
+                prob.style.transform = 'scale(1.1)';
+            });
+            
+            option.addEventListener('mouseleave', () => {
+                const prob = option.querySelector('.probability');
+                prob.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

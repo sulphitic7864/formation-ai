@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choisissez Votre Catégorie de Défi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        /* Titre */
+        .title {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Grille des catégories */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        /* Carte catégorie */
+        .category-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 30px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .category-card:nth-child(1) {
+            animation-delay: 0.1s;
+            border: 3px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .category-card:nth-child(2) {
+            animation-delay: 0.2s;
+            border: 3px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .category-card:nth-child(3) {
+            animation-delay: 0.3s;
+            border: 3px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .category-card:nth-child(4) {
+            animation-delay: 0.4s;
+            border: 3px solid rgba(155, 89, 182, 0.3);
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .category-card:nth-child(1):hover { 
+            border-color: #FF6B00;
+            box-shadow: 0 30px 60px rgba(255, 107, 0, 0.3);
+        }
+
+        .category-card:nth-child(2):hover { 
+            border-color: #FFD93D;
+            box-shadow: 0 30px 60px rgba(255, 217, 61, 0.3);
+        }
+
+        .category-card:nth-child(3):hover { 
+            border-color: #4ECDC4;
+            box-shadow: 0 30px 60px rgba(78, 205, 196, 0.3);
+        }
+
+        .category-card:nth-child(4):hover { 
+            border-color: #9B59B6;
+            box-shadow: 0 30px 60px rgba(155, 89, 182, 0.3);
+        }
+
+        /* Header catégorie */
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .category-icon {
+            font-size: 4rem;
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .category-card:nth-child(1) .category-title { color: #FF6B00; }
+        .category-card:nth-child(2) .category-title { color: #FFD93D; }
+        .category-card:nth-child(3) .category-title { color: #4ECDC4; }
+        .category-card:nth-child(4) .category-title { color: #9B59B6; }
+
+        .category-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Exemples de défis */
+        .challenges-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .challenge-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .challenge-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(10px);
+        }
+
+        .challenge-bullet {
+            font-size: 1.2rem;
+        }
+
+        .challenge-text {
+            font-size: 1.05rem;
+            line-height: 1.4;
+        }
+
+        /* Badge populaire */
+        .popular-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            color: #0A2540;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Sélection active */
+        .category-card.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #4ECDC4;
+        }
+
+        /* Particules au survol */
+        .hover-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Footer instruction */
+        .footer-instruction {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.8s forwards;
+        }
+
+        .instruction-highlight {
+            color: #4ECDC4;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .categories-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2.5rem; }
+            .category-icon { font-size: 3rem; }
+            .category-title { font-size: 1.5rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">Choisissez votre terrain de bataille 🎯</h1>
+
+        <!-- Grille des catégories -->
+        <div class="categories-grid">
+            <!-- Performance -->
+            <div class="category-card" data-category="performance">
+                <div class="popular-badge">⭐ Top choix</div>
+                <div class="category-header">
+                    <div class="category-icon">🎯</div>
+                    <div class="category-info">
+                        <h2 class="category-title">PERFORMANCE</h2>
+                        <p class="category-subtitle">KPIs, tableaux de bord, analyse</p>
+                    </div>
+                </div>
+                <ul class="challenges-list">
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">📊</span>
+                        <span class="challenge-text">Créer un dashboard de suivi temps réel</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">📈</span>
+                        <span class="challenge-text">Analyser les causes de sous-performance</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">🎯</span>
+                        <span class="challenge-text">Optimiser les KPIs clés de votre équipe</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Finance -->
+            <div class="category-card" data-category="finance">
+                <div class="category-header">
+                    <div class="category-icon">💰</div>
+                    <div class="category-info">
+                        <h2 class="category-title">FINANCE</h2>
+                        <p class="category-subtitle">Budget, coûts, investissements</p>
+                    </div>
+                </div>
+                <ul class="challenges-list">
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">💸</span>
+                        <span class="challenge-text">Réduire les coûts sans impacter la qualité</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">📊</span>
+                        <span class="challenge-text">Justifier un investissement au COMEX</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">🔍</span>
+                        <span class="challenge-text">Analyser la rentabilité par segment</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Équipe -->
+            <div class="category-card" data-category="equipe">
+                <div class="category-header">
+                    <div class="category-icon">👥</div>
+                    <div class="category-info">
+                        <h2 class="category-title">ÉQUIPE</h2>
+                        <p class="category-subtitle">Management, recrutement, formation</p>
+                    </div>
+                </div>
+                <ul class="challenges-list">
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">🤝</span>
+                        <span class="challenge-text">Améliorer l'engagement de l'équipe</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">🎓</span>
+                        <span class="challenge-text">Créer un plan de formation sur-mesure</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">🔄</span>
+                        <span class="challenge-text">Optimiser les process de recrutement</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Stratégie -->
+            <div class="category-card" data-category="strategie">
+                <div class="category-header">
+                    <div class="category-icon">🚀</div>
+                    <div class="category-info">
+                        <h2 class="category-title">STRATÉGIE</h2>
+                        <p class="category-subtitle">Innovation, croissance, transformation</p>
+                    </div>
+                </div>
+                <ul class="challenges-list">
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">💡</span>
+                        <span class="challenge-text">Identifier de nouvelles opportunités marché</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">🔄</span>
+                        <span class="challenge-text">Piloter une transformation digitale</span>
+                    </li>
+                    <li class="challenge-item">
+                        <span class="challenge-bullet">📈</span>
+                        <span class="challenge-text">Développer une stratégie de croissance</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer instruction -->
+        <p class="footer-instruction">
+            Cliquez sur une catégorie ou choisissez <span class="instruction-highlight">votre propre défi</span> !
+        </p>
+    </div>
+
+    <script>
+        // Gestion de la sélection
+        const cards = document.querySelectorAll('.category-card');
+        
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                // Retirer la sélection précédente
+                cards.forEach(c => c.classList.remove('selected'));
+                
+                // Ajouter la sélection
+                card.classList.add('selected');
+                
+                // Créer un effet de confirmation
+                createSelectionEffect(card);
+                
+                // Vibrer légèrement (feedback tactile)
+                card.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    card.style.transform = 'scale(1.05)';
+                }, 100);
+            });
+            
+            // Effet de particules au survol
+            card.addEventListener('mouseenter', (e) => {
+                createHoverParticles(e, card);
+            });
+        });
+
+        // Effet de sélection
+        function createSelectionEffect(card) {
+            const rect = card.getBoundingClientRect();
+            const colors = {
+                'performance': '#FF6B00',
+                'finance': '#FFD93D',
+                'equipe': '#4ECDC4',
+                'strategie': '#9B59B6'
+            };
+            const category = card.dataset.category;
+            const color = colors[category];
+            
+            // Créer un cercle d'onde
+            const wave = document.createElement('div');
+            wave.style.position = 'absolute';
+            wave.style.left = rect.left + rect.width / 2 + 'px';
+            wave.style.top = rect.top + rect.height / 2 + 'px';
+            wave.style.width = '20px';
+            wave.style.height = '20px';
+            wave.style.border = `3px solid ${color}`;
+            wave.style.borderRadius = '50%';
+            wave.style.transform = 'translate(-50%, -50%)';
+            wave.style.pointerEvents = 'none';
+            
+            document.body.appendChild(wave);
+            
+            wave.animate([
+                {
+                    width: '20px',
+                    height: '20px',
+                    opacity: 1
+                },
+                {
+                    width: '200px',
+                    height: '200px',
+                    opacity: 0
+                }
+            ], {
+                duration: 800,
+                easing: 'ease-out'
+            }).onfinish = () => wave.remove();
+        }
+
+        // Particules au survol
+        function createHoverParticles(e, card) {
+            const colors = {
+                'performance': '#FF6B00',
+                'finance': '#FFD93D',
+                'equipe': '#4ECDC4',
+                'strategie': '#9B59B6'
+            };
+            const category = card.dataset.category;
+            const color = colors[category];
+            
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'hover-particle';
+                particle.style.background = color;
+                
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                card.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / 5;
+                const velocity = 30 + Math.random() * 30;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(-50%, -50%) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity - 50}%, ${Math.sin(angle) * velocity - 50}%) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 600,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // Animation continue du badge populaire
+        const popularBadge = document.querySelector('.popular-badge');
+        setInterval(() => {
+            popularBadge.style.transform = 'scale(1.1) rotate(5deg)';
+            setTimeout(() => {
+                popularBadge.style.transform = 'scale(1) rotate(-5deg)';
+                setTimeout(() => {
+                    popularBadge.style.transform = 'scale(1) rotate(0deg)';
+                }, 200);
+            }, 200);
+        }, 3000);
+
+        // Effet de brillance aléatoire sur les cartes
+        setInterval(() => {
+            const randomCard = cards[Math.floor(Math.random() * cards.length)];
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            randomCard.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 1500,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 2000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

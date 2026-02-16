@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formation IA Générative - Session 2 : Maîtriser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header avec navigation */
+        .header {
+            background: rgba(10, 37, 64, 0.95);
+            border-bottom: 2px solid rgba(255, 107, 0, 0.3);
+            padding: 10px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .session-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        .progress-indicator {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Menu de navigation des slides */
+        .slides-menu {
+            display: flex;
+            gap: 5px;
+            padding: 10px 20px;
+            overflow-x: auto;
+            max-width: 1800px;
+            margin: 0 auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 107, 0, 0.3) transparent;
+        }
+
+        .slides-menu::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .slides-menu::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .slides-menu::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 0, 0.3);
+            border-radius: 3px;
+        }
+
+        .slide-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .slide-btn:hover {
+            background: rgba(255, 107, 0, 0.1);
+            border-color: rgba(255, 107, 0, 0.3);
+            color: #FFFFFF;
+        }
+
+        .slide-btn.active {
+            background: rgba(255, 107, 0, 0.2);
+            border-color: #FF6B00;
+            color: #FF6B00;
+            font-weight: 600;
+        }
+
+        .slide-btn.section-header {
+            background: rgba(255, 107, 0, 0.1);
+            font-weight: 600;
+            color: #FF6B00;
+            margin-left: 10px;
+        }
+
+        /* Container principal */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-top: 100px; /* Espace pour le header fixe */
+            position: relative;
+        }
+
+        /* iframe pour les slides */
+        .slide-frame {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #0A2540;
+        }
+
+        /* Contrôles de navigation */
+        .controls {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            transform: none;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: rgba(10, 37, 64, 0.95);
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 107, 0, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            color: #FFFFFF;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(255, 107, 0, 0.2);
+            border-color: #FF6B00;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-number {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #FF6B00;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        /* Indicateur de raccourcis */
+        .shortcuts-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            background: rgba(10, 37, 64, 0.9);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Loader */
+        .loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Mode plein écran */
+        .fullscreen-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            color: #FFFFFF;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(255, 107, 0, 0.2);
+            border-color: #FF6B00;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slides-menu {
+                padding: 10px;
+            }
+            
+            .slide-btn {
+                font-size: 0.75rem;
+                padding: 4px 8px;
+            }
+            
+            .controls {
+                padding: 10px 20px;
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .shortcuts-hint {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header avec titre et progression -->
+    <div class="header">
+        <div class="header-content">
+            <h1 class="session-title">SESSION 2 : MAÎTRISER LE PROMPTING</h1>
+            <div class="progress-indicator">
+                <span id="currentSlide">1</span> / <span id="totalSlides">32</span>
+            </div>
+        </div>
+        
+        <!-- Menu de navigation des slides -->
+        <div class="slides-menu" id="slidesMenu">
+            <!-- Les boutons seront générés par JavaScript -->
+        </div>
+    </div>
+
+    <!-- Container principal avec iframe -->
+    <div class="main-container">
+        <div class="loader" id="loader">Chargement...</div>
+        <iframe id="slideFrame" class="slide-frame" src=""></iframe>
+    </div>
+
+    <!-- Contrôles de navigation -->
+    <div class="controls">
+        <button class="nav-btn" id="prevBtn" onclick="previousSlide()">
+            <span>←</span> Précédent
+        </button>
+        <div class="slide-number">
+            Slide <span id="currentSlideControl">1</span> / <span id="totalSlidesControl">32</span>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">
+            Suivant <span>→</span>
+        </button>
+    </div>
+
+    <!-- Bouton plein écran -->
+    <button class="fullscreen-btn" onclick="toggleFullscreen()">
+        <span id="fullscreenIcon">⛶</span> Plein écran
+    </button>
+
+    <!-- Indicateur de raccourcis -->
+    <div class="shortcuts-hint">
+        ← → Flèches | Espace : Suivant | F : Plein écran
+    </div>
+
+    <script>
+        // Configuration des slides
+        const slides = [
+            // PARTIE 1 - INTRO R-C-I-F
+            { section: "PARTIE 1 : INTRODUCTION R-C-I-F", path: null },
+            { title: "1. Bienvenue Session 2", path: "SESSION_2_MAITRISER/PARTIE_1_INTRO_RCIF/slides/slide_41_bienvenue_session2.html" },
+            { title: "2. Rappel 3 Piliers", path: "SESSION_2_MAITRISER/PARTIE_1_INTRO_RCIF/slides/slide_42_rappel_3piliers.html" },
+            { title: "3. Prompts Naïfs vs Experts", path: "SESSION_2_MAITRISER/PARTIE_1_INTRO_RCIF/slides/slide_43_prompts_naifs_vs_experts.html" },
+            { title: "4. Framework R-C-I-F", path: "SESSION_2_MAITRISER/PARTIE_1_INTRO_RCIF/slides/slide_44_framework_rcif_anime.html" },
+            { title: "5. Avant/Après Métriques", path: "SESSION_2_MAITRISER/PARTIE_1_INTRO_RCIF/slides/slide_45_avant_apres_metriques.html" },
+            { title: "6. Ce Qui Vous Attend", path: "SESSION_2_MAITRISER/PARTIE_1_INTRO_RCIF/slides/slide_46_ce_qui_vous_attend.html" },
+            
+            // PARTIE 2 - DEEP DIVE R-C-I-F
+            { section: "PARTIE 2 : MAÎTRISER LE R-C-I-F", path: null },
+            { title: "7. Pouvoir du Rôle", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_47_pouvoir_du_role.html" },
+            { title: "8. Galerie d'Experts", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_48_galerie_experts.html" },
+            { title: "9. Importance du Contexte", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_49_importance_contexte.html" },
+            { title: "10. Anatomie Bon Contexte", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_50_anatomie_bon_contexte.html" },
+            { title: "11. Précision Instruction", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_51_precision_instruction.html" },
+            { title: "12. Verbes d'Action", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_52_verbes_action_puissants.html" },
+            { title: "13. Format & Livrabilité", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_53_format_livrabilite.html" },
+            { title: "14. Bibliothèque Formats", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_54_bibliotheque_formats.html" },
+            { title: "15. R-C-I-F Complet", path: "SESSION_2_MAITRISER/PARTIE_2_DEEP_DIVE_RCIF/slides/slide_55_rcif_complet_action.html" },
+            
+            // PARTIE 3 - ATELIER PRATIQUE
+            { section: "PARTIE 3 : ATELIER PRATIQUE", path: null },
+            { title: "16. À Vous de Jouer", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_56_a_vous_de_jouer.html" },
+            { title: "17. Exercice 1 - Premier R-C-I-F", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_57_exercice1_premier_rcif.html" },
+            { title: "18. Exercice 2 - Défi Business", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_58_exercice2_defi_business.html" },
+            { title: "19. Choisissez Catégorie", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_59_choisissez_categorie.html" },
+            { title: "20. Moment Partage", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_60_moment_partage.html" },
+            { title: "21. Wall of Fame", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_61_wall_of_fame.html" },
+            { title: "22. 7 Règles d'Or", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_62_7_regles_dor.html" },
+            { title: "23. Vos Questions", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_63_vos_questions.html" },
+            { title: "24. Keep Practicing", path: "SESSION_2_MAITRISER/PARTIE_3_ATELIER_PRATIQUE/slides/slide_64_keep_practicing.html" },
+            
+            // PARTIE 4 - TECHNIQUES AVANCÉES
+            { section: "PARTIE 4 : TECHNIQUES AVANCÉES", path: null },
+            { title: "25. Level Up", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_65_level_up.html" },
+            { title: "26. Chain of Thought", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_66_chain_of_thought.html" },
+            { title: "27. Démo CoT", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_67_demo_chain_of_thought.html" },
+            { title: "28. Few-Shot Learning", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_68_few_shot_learning.html" },
+            { title: "29. Démo Few-Shot", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_69_demo_few_shot.html" },
+            { title: "30. Prompt Chaining", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_70_prompt_chaining.html" },
+            { title: "31. Combo Ultime", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_71_combo_ultime.html" },
+            { title: "32. Mode Expert", path: "SESSION_2_MAITRISER/PARTIE_4_TECHNIQUES_AVANCEES/slides/slide_72_mode_expert.html" }
+        ];
+
+        // Variables globales
+        let currentSlideIndex = 0;
+        const totalSlides = slides.filter(s => s.path !== null).length;
+        const slideFrame = document.getElementById('slideFrame');
+        const loader = document.getElementById('loader');
+
+        // Initialisation
+        function init() {
+            createSlidesMenu();
+            updateTotalSlides();
+            
+            // Charger la première slide ou celle de l'URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const slideParam = urlParams.get('slide');
+            if (slideParam) {
+                const index = parseInt(slideParam) - 1;
+                if (index >= 0 && index < slides.length) {
+                    currentSlideIndex = index;
+                }
+            }
+            
+            loadSlide(currentSlideIndex);
+            
+            // Raccourcis clavier
+            document.addEventListener('keydown', handleKeyPress);
+        }
+
+        // Créer le menu de navigation
+        function createSlidesMenu() {
+            const menu = document.getElementById('slidesMenu');
+            let slideNumber = 0;
+            
+            slides.forEach((slide, index) => {
+                if (slide.section) {
+                    // Créer un séparateur de section
+                    const sectionBtn = document.createElement('div');
+                    sectionBtn.className = 'slide-btn section-header';
+                    sectionBtn.textContent = slide.section;
+                    menu.appendChild(sectionBtn);
+                } else {
+                    slideNumber++;
+                    const btn = document.createElement('button');
+                    btn.className = 'slide-btn';
+                    btn.textContent = slide.title;
+                    btn.onclick = () => goToSlide(index);
+                    btn.id = `slideBtn${index}`;
+                    menu.appendChild(btn);
+                }
+            });
+        }
+
+        // Charger une slide
+        function loadSlide(index) {
+            // Ignorer les headers de section
+            while (slides[index] && slides[index].section) {
+                index++;
+            }
+            
+            if (index < 0 || index >= slides.length || !slides[index].path) {
+                return;
+            }
+            
+            currentSlideIndex = index;
+            
+            // Afficher le loader
+            loader.style.display = 'block';
+            slideFrame.style.display = 'none';
+            
+            // Charger la slide
+            slideFrame.src = slides[index].path;
+            slideFrame.onload = () => {
+                loader.style.display = 'none';
+                slideFrame.style.display = 'block';
+            };
+            
+            // Mettre à jour l'interface
+            updateUI();
+            updateURL();
+        }
+
+        // Navigation
+        function nextSlide() {
+            let nextIndex = currentSlideIndex + 1;
+            while (nextIndex < slides.length && slides[nextIndex].section) {
+                nextIndex++;
+            }
+            if (nextIndex < slides.length) {
+                loadSlide(nextIndex);
+            }
+        }
+
+        function previousSlide() {
+            let prevIndex = currentSlideIndex - 1;
+            while (prevIndex >= 0 && slides[prevIndex].section) {
+                prevIndex--;
+            }
+            if (prevIndex >= 0) {
+                loadSlide(prevIndex);
+            }
+        }
+
+        function goToSlide(index) {
+            loadSlide(index);
+        }
+
+        // Mise à jour de l'interface
+        function updateUI() {
+            // Calculer le vrai numéro de slide (sans les sections)
+            let slideNumber = 0;
+            for (let i = 0; i <= currentSlideIndex; i++) {
+                if (!slides[i].section) {
+                    slideNumber++;
+                }
+            }
+            
+            // Mettre à jour les indicateurs
+            document.getElementById('currentSlide').textContent = slideNumber;
+            document.getElementById('currentSlideControl').textContent = slideNumber;
+            
+            // Mettre à jour les boutons
+            document.getElementById('prevBtn').disabled = currentSlideIndex <= 0;
+            
+            let hasNext = false;
+            for (let i = currentSlideIndex + 1; i < slides.length; i++) {
+                if (!slides[i].section) {
+                    hasNext = true;
+                    break;
+                }
+            }
+            document.getElementById('nextBtn').disabled = !hasNext;
+            
+            // Mettre à jour le menu
+            document.querySelectorAll('.slide-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeBtn = document.getElementById(`slideBtn${currentSlideIndex}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+
+        function updateTotalSlides() {
+            document.getElementById('totalSlides').textContent = totalSlides;
+            document.getElementById('totalSlidesControl').textContent = totalSlides;
+        }
+
+        function updateURL() {
+            let slideNumber = 0;
+            for (let i = 0; i <= currentSlideIndex; i++) {
+                if (!slides[i].section) {
+                    slideNumber++;
+                }
+            }
+            const url = new URL(window.location);
+            url.searchParams.set('slide', slideNumber);
+            window.history.replaceState({}, '', url);
+        }
+
+        // Gestion du clavier
+        function handleKeyPress(e) {
+            switch(e.key) {
+                case 'ArrowRight':
+                case ' ':
+                    e.preventDefault();
+                    nextSlide();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    previousSlide();
+                    break;
+                case 'f':
+                case 'F':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+                case 'Escape':
+                    if (document.fullscreenElement) {
+                        exitFullscreen();
+                    }
+                    break;
+            }
+        }
+
+        // Mode plein écran
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    document.getElementById('fullscreenIcon').textContent = '⛶';
+                }).catch(err => {
+                    console.error('Erreur plein écran:', err);
+                });
+            } else {
+                exitFullscreen();
+            }
+        }
+
+        function exitFullscreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen().then(() => {
+                    document.getElementById('fullscreenIcon').textContent = '⛶';
+                });
+            }
+        }
+
+        // Détecter les changements de plein écran
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                document.getElementById('fullscreenIcon').textContent = '×';
+            } else {
+                document.getElementById('fullscreenIcon').textContent = '⛶';
+            }
+        });
+
+        // Initialisation au chargement
+        window.onload = init;
+    </script>
+</body>
+</html>

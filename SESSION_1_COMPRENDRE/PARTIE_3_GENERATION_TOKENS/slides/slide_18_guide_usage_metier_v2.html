@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Pratique : Top-K par Métier</title>
+    <link rel="stylesheet" href="../../presentation_template.css">
+    <style>
+        /* Styles spécifiques à cette slide */
+        
+        /* Grille de cartes métiers */
+        .metiers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Carte métier */
+        .metier-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5vh;
+            padding: 15px 20px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .metier-card:nth-child(1) { animation-delay: 0.5s; }
+        .metier-card:nth-child(2) { animation-delay: 0.6s; }
+        .metier-card:nth-child(3) { animation-delay: 0.7s; }
+        .metier-card:nth-child(4) { animation-delay: 0.8s; }
+
+        .metier-card:hover {
+            transform: translateY(-0.5vh);
+            box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.3);
+        }
+
+        /* En-tête de carte */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5vw;
+            margin-bottom: 1.5vh;
+        }
+
+        .metier-icon {
+            width: min(5vw, 5vh);
+            height: min(5vw, 5vh);
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.2), rgba(255, 107, 0, 0.1));
+            border-radius: 1vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+        }
+
+        .metier-title {
+            flex: 1;
+        }
+
+        .metier-name {
+            font-size: clamp(1.2rem, 1.8vw, 1.8rem);
+            font-weight: 600;
+            margin-bottom: 0.3vh;
+        }
+
+        .metier-role {
+            font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Cas d'usage */
+        .use-case {
+            padding: 1vh 1.5vw;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0.8vh;
+            margin-bottom: 1.5vh;
+        }
+
+        .use-case-label {
+            font-size: clamp(0.7rem, 1vw, 1rem);
+            color: #FF6B00;
+            margin-bottom: 0.3vh;
+        }
+
+        .use-case-text {
+            font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+        }
+
+        /* Paramètres recommandés */
+        .parameters {
+            display: flex;
+            gap: 1.5vw;
+            margin-bottom: 1.5vh;
+        }
+
+        .parameter {
+            flex: 1;
+            text-align: center;
+            padding: 1vh 1vw;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.8vh;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .param-label {
+            font-size: clamp(0.7rem, 1vw, 1rem);
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 0.3vh;
+        }
+
+        .param-value {
+            font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+            font-weight: 700;
+            color: #FF6B00;
+        }
+
+        /* Exemple de résultat */
+        .example-result {
+            padding: 1vh 1.5vw;
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(78, 205, 196, 0.05));
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 0.8vh;
+            font-style: italic;
+            font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Couleurs par métier */
+        .finance { border-color: rgba(78, 205, 196, 0.3); }
+        .finance .metier-icon { background: linear-gradient(135deg, rgba(78, 205, 196, 0.3), rgba(78, 205, 196, 0.1)); }
+        .finance .param-value { color: #4ECDC4; }
+
+        .marketing { border-color: rgba(255, 217, 61, 0.3); }
+        .marketing .metier-icon { background: linear-gradient(135deg, rgba(255, 217, 61, 0.3), rgba(255, 217, 61, 0.1)); }
+        .marketing .param-value { color: #FFD93D; }
+
+        .rh { border-color: rgba(155, 89, 182, 0.3); }
+        .rh .metier-icon { background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(155, 89, 182, 0.1)); }
+        .rh .param-value { color: #9B59B6; }
+
+        .innovation { border-color: rgba(255, 107, 0, 0.3); }
+        .innovation .metier-icon { background: linear-gradient(135deg, rgba(255, 107, 0, 0.3), rgba(255, 107, 0, 0.1)); }
+        .innovation .param-value { color: #FF6B00; }
+
+        /* Message de conclusion */
+        .conclusion {
+            padding: 2vh 3vw;
+            background: rgba(255, 107, 0, 0.05);
+            border: 2px solid rgba(255, 107, 0, 0.2);
+            border-radius: 1.5vh;
+            margin-top: 1vh;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.2s forwards;
+            text-align: center;
+        }
+
+        .conclusion-text {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .metiers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .parameters {
+                flex-direction: column;
+                gap: 1vh;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="slide-header">
+            <h1>Vos <span class="highlight">réglages magiques</span> par métier</h1>
+            <p class="subtitle">Copiez ces paramètres et brillez dès demain !</p>
+        </div>
+
+        <div class="slide-content">
+            <div style="width: 100%;">
+                <div class="metiers-grid">
+                    <!-- Finance -->
+                    <div class="metier-card finance">
+                        <div class="card-header">
+                            <div class="metier-icon">📊</div>
+                            <div class="metier-title">
+                                <h3 class="metier-name">Finance</h3>
+                                <p class="metier-role">CFO, Contrôleur de gestion</p>
+                            </div>
+                        </div>
+
+                        <div class="use-case">
+                            <div class="use-case-label">📋 CAS D'USAGE</div>
+                            <div class="use-case-text">Rapports COMEX, analyses KPI</div>
+                        </div>
+
+                        <div class="parameters">
+                            <div class="parameter">
+                                <div class="param-label">Température</div>
+                                <div class="param-value">0.2</div>
+                            </div>
+                            <div class="parameter">
+                                <div class="param-label">Top-K</div>
+                                <div class="param-value">10</div>
+                            </div>
+                        </div>
+
+                        <div class="example-result">
+                            "Marge opérationnelle T4 : 31.2%, écart budget -3.8 points. Actions correctives requises."
+                        </div>
+                    </div>
+
+                    <!-- Marketing -->
+                    <div class="metier-card marketing">
+                        <div class="card-header">
+                            <div class="metier-icon">🎯</div>
+                            <div class="metier-title">
+                                <h3 class="metier-name">Marketing</h3>
+                                <p class="metier-role">CMO, Brand Manager</p>
+                            </div>
+                        </div>
+
+                        <div class="use-case">
+                            <div class="use-case-label">📋 CAS D'USAGE</div>
+                            <div class="use-case-text">Campagnes, slogans, contenus</div>
+                        </div>
+
+                        <div class="parameters">
+                            <div class="parameter">
+                                <div class="param-label">Température</div>
+                                <div class="param-value">0.7</div>
+                            </div>
+                            <div class="parameter">
+                                <div class="param-label">Top-K</div>
+                                <div class="param-value">40</div>
+                            </div>
+                        </div>
+
+                        <div class="example-result">
+                            "Transformez vos données en histoires qui captivent et convertissent 🚀"
+                        </div>
+                    </div>
+
+                    <!-- RH -->
+                    <div class="metier-card rh">
+                        <div class="card-header">
+                            <div class="metier-icon">👥</div>
+                            <div class="metier-title">
+                                <h3 class="metier-name">RH</h3>
+                                <p class="metier-role">DRH, Talent Manager</p>
+                            </div>
+                        </div>
+
+                        <div class="use-case">
+                            <div class="use-case-label">📋 CAS D'USAGE</div>
+                            <div class="use-case-text">Screening CV, offres d'emploi</div>
+                        </div>
+
+                        <div class="parameters">
+                            <div class="parameter">
+                                <div class="param-label">Température</div>
+                                <div class="param-value">0.3</div>
+                            </div>
+                            <div class="parameter">
+                                <div class="param-label">Top-K</div>
+                                <div class="param-value">20</div>
+                            </div>
+                        </div>
+
+                        <div class="example-result">
+                            "Profil : 5 ans expérience data, maîtrise Python/SQL, leadership confirmé. Match : 85%"
+                        </div>
+                    </div>
+
+                    <!-- Innovation -->
+                    <div class="metier-card innovation">
+                        <div class="card-header">
+                            <div class="metier-icon">💡</div>
+                            <div class="metier-title">
+                                <h3 class="metier-name">Innovation</h3>
+                                <p class="metier-role">CDO, Head of Innovation</p>
+                            </div>
+                        </div>
+
+                        <div class="use-case">
+                            <div class="use-case-label">📋 CAS D'USAGE</div>
+                            <div class="use-case-text">Brainstorming, stratégie future</div>
+                        </div>
+
+                        <div class="parameters">
+                            <div class="parameter">
+                                <div class="param-label">Température</div>
+                                <div class="param-value">0.9</div>
+                            </div>
+                            <div class="parameter">
+                                <div class="param-label">Top-K</div>
+                                <div class="param-value">50</div>
+                            </div>
+                        </div>
+
+                        <div class="example-result">
+                            "Et si vos clients devenaient co-créateurs ? Imaginez une IA qui apprend de chaque interaction..."
+                        </div>
+                    </div>
+                </div>
+
+                <div class="conclusion">
+                    <p class="conclusion-text">
+                        📌 Notez ces paramètres - Ce sont vos réglages de départ !
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animation de pulsation sur les paramètres
+        const paramValues = document.querySelectorAll('.param-value');
+        setInterval(() => {
+            paramValues.forEach((param, index) => {
+                setTimeout(() => {
+                    param.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        param.style.transform = 'scale(1)';
+                    }, 300);
+                }, index * 200);
+            });
+        }, 3000);
+
+        // Effet de survol sur les cartes
+        const cards = document.querySelectorAll('.metier-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-0.5vh) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Animation des exemples de résultats au clic
+        const examples = document.querySelectorAll('.example-result');
+        examples.forEach(example => {
+            example.addEventListener('click', () => {
+                example.style.transform = 'scale(1.05)';
+                example.style.boxShadow = '0 0.5vh 2vh rgba(78, 205, 196, 0.3)';
+                
+                setTimeout(() => {
+                    example.style.transform = 'scale(1)';
+                    example.style.boxShadow = 'none';
+                }, 300);
+            });
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

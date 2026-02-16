@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De la Lampe Torche aux Projecteurs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal - RÉDUIT */
+        .main-container {
+            width: 100%;
+            max-width: 900px;
+            padding: 0 40px;
+        }
+
+        /* Titre - RÉDUIT */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Comparaison */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        /* Section AVANT */
+        .before-section, .after-section {
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: slideIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .before-section .section-title {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .after-section .section-title {
+            color: #FF6B00;
+        }
+
+        /* Zone de visualisation - RÉDUIT */
+        .visualization-area {
+            height: 300px;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        /* Texte à lire - RÉDUIT */
+        .text-to-read {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 10px;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        /* AVANT : Effet lampe torche */
+        .flashlight-effect {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle at center, 
+                rgba(255, 255, 255, 0.2) 0%, 
+                rgba(255, 255, 255, 0.1) 30%, 
+                transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: moveFlashlight 8s linear infinite;
+        }
+
+        @keyframes moveFlashlight {
+            0% {
+                left: -75px;
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            95% {
+                opacity: 1;
+            }
+            100% {
+                left: calc(100% - 75px);
+                opacity: 0;
+            }
+        }
+
+        /* Masque sombre pour l'effet lampe */
+        .darkness-mask {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 5;
+        }
+
+        /* APRÈS : Effet projecteurs */
+        .spotlight {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at center,
+                rgba(255, 107, 0, 0.3) 0%,
+                rgba(255, 107, 0, 0.1) 40%,
+                transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: fadeInSpotlight 1s ease-out forwards;
+        }
+
+        .spotlight:nth-child(2) { 
+            top: 20%; 
+            left: 10%; 
+            animation-delay: 1s;
+        }
+        .spotlight:nth-child(3) { 
+            top: 30%; 
+            right: 20%; 
+            animation-delay: 1.2s;
+        }
+        .spotlight:nth-child(4) { 
+            bottom: 20%; 
+            left: 30%; 
+            animation-delay: 1.4s;
+        }
+        .spotlight:nth-child(5) { 
+            bottom: 30%; 
+            right: 10%; 
+            animation-delay: 1.6s;
+        }
+
+        @keyframes fadeInSpotlight {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Connexions entre mots (APRÈS) */
+        .word-connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #FF6B00, transparent);
+            opacity: 0;
+            animation: showConnection 0.5s ease-out forwards;
+            z-index: 1;
+        }
+
+        /* Description */
+        .description {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2s forwards;
+        }
+
+        /* Icônes */
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: bounceIn 0.8s ease-out 0.8s forwards;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Flèche centrale */
+        .center-arrow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: #FF6B00;
+            opacity: 0;
+            animation: pulseArrow 2s ease-in-out 2.5s infinite;
+        }
+
+        @keyframes pulseArrow {
+            0%, 100% {
+                opacity: 0.5;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+
+        /* Labels des effets */
+        .effect-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 3s forwards;
+        }
+
+        .before-section .effect-label {
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .after-section .effect-label {
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .comparison-container {
+                grid-template-columns: 1fr;
+                gap: 60px;
+            }
+            .center-arrow {
+                transform: translate(-50%, -50%) rotate(90deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .text-to-read { font-size: 1.5rem; }
+            .visualization-area { height: 300px; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>Comprendre le Mécanisme d'Attention</h1>
+        <p style="text-align: center; font-size: 1.2rem; color: rgba(255,255,255,0.8); margin-bottom: 40px;">
+            Comment l'IA voit-elle notre phrase financière ?
+        </p>
+        
+        <div class="comparison-container">
+            <!-- AVANT : Lampe torche -->
+            <div class="before-section">
+                <div class="icon">🔦</div>
+                <h2 class="section-title">AVANT : Lecture Séquentielle</h2>
+                
+                <div class="visualization-area">
+                    <div class="darkness-mask"></div>
+                    <div class="flashlight-effect"></div>
+                    <div class="text-to-read">
+                        <span class="word">Le</span>
+                        <span class="word">cours</span>
+                        <span class="word">de</span>
+                        <span class="word">l'action</span>
+                        <span class="word">Total</span>
+                        <span class="word">monte</span>
+                        <span class="word">après</span>
+                        <span class="word">l'annonce</span>
+                    </div>
+                    <div class="effect-label">Un mot à la fois</div>
+                </div>
+                
+                <p class="description">
+                    Comme une lampe torche dans le noir<br>
+                    "cours" → Leçon ? Prix ?<br>
+                    Sans contexte = confusion totale
+                </p>
+            </div>
+
+            <!-- Flèche centrale -->
+            <div class="center-arrow">→</div>
+
+            <!-- APRÈS : Projecteurs -->
+            <div class="after-section">
+                <div class="icon">💡</div>
+                <h2 class="section-title">APRÈS : Attention Globale</h2>
+                
+                <div class="visualization-area" id="afterViz">
+                    <div class="spotlight"></div>
+                    <div class="spotlight"></div>
+                    <div class="spotlight"></div>
+                    <div class="spotlight"></div>
+                    <div class="spotlight"></div>
+                    
+                    <div class="text-to-read" id="afterText">
+                        <span class="word" data-index="0">Le</span>
+                        <span class="word" data-index="1">cours</span>
+                        <span class="word" data-index="2">de</span>
+                        <span class="word" data-index="3">l'action</span>
+                        <span class="word" data-index="4">Total</span>
+                        <span class="word" data-index="5">monte</span>
+                        <span class="word" data-index="6">après</span>
+                        <span class="word" data-index="7">l'annonce</span>
+                    </div>
+                    <div class="effect-label">Tout visible simultanément</div>
+                </div>
+                
+                <p class="description">
+                    Comme allumer tous les projecteurs<br>
+                    "cours + action + Total" = Bourse ! 📈<br>
+                    Contexte financier évident !
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Effet lampe torche
+        const flashlight = document.querySelector('.flashlight-effect');
+        const wordsInDark = document.querySelectorAll('.before-section .word');
+        
+        // Synchroniser l'éclairage des mots avec la lampe
+        setInterval(() => {
+            const flashlightRect = flashlight.getBoundingClientRect();
+            const flashlightCenter = flashlightRect.left + flashlightRect.width / 2;
+            
+            wordsInDark.forEach(word => {
+                const wordRect = word.getBoundingClientRect();
+                const wordCenter = wordRect.left + wordRect.width / 2;
+                const distance = Math.abs(wordCenter - flashlightCenter);
+                
+                if (distance < 75) {
+                    word.style.opacity = '1';
+                    word.style.color = '#FFFFFF';
+                } else {
+                    word.style.opacity = '0.2';
+                    word.style.color = 'rgba(255, 255, 255, 0.3)';
+                }
+            });
+        }, 50);
+
+        // Créer les connexions entre mots (APRÈS)
+        setTimeout(() => {
+            const afterViz = document.getElementById('afterViz');
+            const words = document.querySelectorAll('.after-section .word');
+            
+            // Connexions spécifiques pour montrer les relations
+            const connections = [
+                [1, 2], // directeur -> analyse
+                [2, 4], // analyse -> résultats
+                [1, 4], // directeur -> résultats
+            ];
+            
+            connections.forEach(([from, to], index) => {
+                const fromWord = words[from];
+                const toWord = words[to];
+                const fromRect = fromWord.getBoundingClientRect();
+                const toRect = toWord.getBoundingClientRect();
+                const containerRect = afterViz.getBoundingClientRect();
+                
+                const x1 = fromRect.left + fromRect.width / 2 - containerRect.left;
+                const y1 = fromRect.top + fromRect.height / 2 - containerRect.top;
+                const x2 = toRect.left + toRect.width / 2 - containerRect.left;
+                const y2 = toRect.top + toRect.height / 2 - containerRect.top;
+                
+                const distance = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                
+                const connection = document.createElement('div');
+                connection.className = 'word-connection';
+                connection.style.width = distance + 'px';
+                connection.style.left = x1 + 'px';
+                connection.style.top = y1 + 'px';
+                connection.style.transform = `rotate(${angle}deg)`;
+                connection.style.transformOrigin = 'left center';
+                connection.style.animationDelay = (2 + index * 0.3) + 's';
+                
+                afterViz.appendChild(connection);
+            });
+            
+            // Illuminer les mots connectés
+            setTimeout(() => {
+                words.forEach(word => {
+                    word.style.color = '#FF6B00';
+                    word.style.textShadow = '0 0 20px rgba(255, 107, 0, 0.5)';
+                });
+            }, 3000);
+        }, 1000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

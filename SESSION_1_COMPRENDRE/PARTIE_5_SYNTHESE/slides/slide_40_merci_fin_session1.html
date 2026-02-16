@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bravo ! Session 1 Complétée</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Feux d'artifice en arrière-plan */
+        .fireworks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #FFD93D;
+            border-radius: 50%;
+        }
+
+        /* Container principal */
+        .main-container {
+            text-align: center;
+            z-index: 10;
+            max-width: 1000px;
+            padding: 0 40px;
+        }
+
+        /* Message principal */
+        .main-message {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: zoomIn 1s ease-out forwards;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D, #4ECDC4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Sous-titre */
+        .subtitle {
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Récap des accomplissements */
+        .achievements {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 1s forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .achievement-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            min-width: 200px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .achievement-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .achievement-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .achievement-check {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: #4ECDC4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #0A2540;
+            opacity: 0;
+            animation: popCheck 0.5s ease-out forwards;
+        }
+
+        .achievement-item:nth-child(1) .achievement-check { animation-delay: 1.3s; }
+        .achievement-item:nth-child(2) .achievement-check { animation-delay: 1.5s; }
+        .achievement-item:nth-child(3) .achievement-check { animation-delay: 1.7s; }
+
+        @keyframes popCheck {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Message final */
+        .final-message {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 2s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .final-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .ready-text {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #4ECDC4;
+        }
+
+        /* Signature */
+        .signature {
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2.5s forwards;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.2rem;
+        }
+
+        .instructor-name {
+            color: #FF6B00;
+            font-weight: 600;
+        }
+
+        /* Particules de célébration */
+        .celebration-particle {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+        }
+
+        /* Effet de brillance */
+        .shine-effect {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shine 3s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            to { left: 100%; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-message { font-size: 3.5rem; }
+            .subtitle { font-size: 1.5rem; }
+            .achievements {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .achievement-item {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Container principal -->
+    <div class="main-container">
+        <!-- Message principal -->
+        <h1 class="main-message">BRAVO ! 🎉</h1>
+        <p class="subtitle">Vous venez de faire le plus dur : COMPRENDRE</p>
+
+        <!-- Récap des accomplissements -->
+        <div class="achievements">
+            <div class="achievement-item">
+                <div class="achievement-check">✓</div>
+                <div class="achievement-icon">🧠</div>
+                <div class="achievement-text">Mécanisme<br>d'attention</div>
+            </div>
+            <div class="achievement-item">
+                <div class="achievement-check">✓</div>
+                <div class="achievement-icon">🌡️</div>
+                <div class="achievement-text">Contrôle de<br>la température</div>
+            </div>
+            <div class="achievement-item">
+                <div class="achievement-check">✓</div>
+                <div class="achievement-icon">💰</div>
+                <div class="achievement-text">ROI<br>1.3M€</div>
+            </div>
+        </div>
+
+        <!-- Message final -->
+        <div class="final-message">
+            <div class="shine-effect"></div>
+            <p class="final-text">
+                L'IA n'a plus de secrets pour vous.<br>
+                Vous savez comment elle fonctionne.<br>
+                Vous savez comment la contrôler.
+            </p>
+            <p class="ready-text">
+                À tout de suite pour APPLIQUER ! 🚀
+            </p>
+        </div>
+
+        <!-- Signature -->
+        <p class="signature">
+            Merci pour votre attention<br>
+            <span class="instructor-name">Majdi Ghorbel</span> | Prime Analytics
+        </p>
+    </div>
+
+    <script>
+        // Feux d'artifice
+        function createFirework(x, y) {
+            const colors = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6'];
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                document.body.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const velocity = 100 + Math.random() * 100;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity}px, ${Math.sin(angle) * velocity}px) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1500,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // Lancer des feux d'artifice périodiquement
+        function launchFirework() {
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight * 0.5;
+            createFirework(x, y);
+        }
+
+        // Feux d'artifice initiaux
+        setTimeout(() => {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(launchFirework, i * 200);
+            }
+        }, 500);
+
+        // Feux d'artifice continus
+        setInterval(launchFirework, 2000);
+
+        // Particules de célébration
+        function createCelebrationParticle() {
+            const emojis = ['🎉', '✨', '🌟', '💫', '🎊', '🎈'];
+            const particle = document.createElement('div');
+            particle.className = 'celebration-particle';
+            particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = window.innerHeight + 'px';
+            
+            document.body.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translateY(0) rotate(0deg)',
+                    opacity: 1
+                },
+                {
+                    transform: `translateY(-${window.innerHeight + 100}px) rotate(${Math.random() * 720 - 360}deg)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 5000 + Math.random() * 3000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Générer des particules continuellement
+        setInterval(createCelebrationParticle, 500);
+
+        // Animation des achievements au survol
+        const achievements = document.querySelectorAll('.achievement-item');
+        achievements.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                // Créer des étincelles
+                for (let i = 0; i < 10; i++) {
+                    createSparkle(item);
+                }
+            });
+        });
+
+        function createSparkle(element) {
+            const sparkle = document.createElement('div');
+            sparkle.style.position = 'absolute';
+            sparkle.style.width = '4px';
+            sparkle.style.height = '4px';
+            sparkle.style.background = '#4ECDC4';
+            sparkle.style.borderRadius = '50%';
+            sparkle.style.pointerEvents = 'none';
+            
+            const rect = element.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            
+            element.appendChild(sparkle);
+            
+            sparkle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => sparkle.remove();
+        }
+
+        // Pulsation du message "À tout de suite"
+        const readyText = document.querySelector('.ready-text');
+        setInterval(() => {
+            readyText.style.transform = 'scale(1.05)';
+            readyText.style.textShadow = '0 0 20px rgba(78, 205, 196, 0.8)';
+            
+            setTimeout(() => {
+                readyText.style.transform = 'scale(1)';
+                readyText.style.textShadow = 'none';
+            }, 500);
+        }, 2000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

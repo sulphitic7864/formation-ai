@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Chaining - L'Enchaînement Intelligent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Chain reaction background */
+        .chain-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chain-link {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(78, 205, 196, 0.2);
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1300px;
+            width: 100%;
+            padding: 0 60px;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .chain-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #4ECDC4, #44E3D3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Chain visualization */
+        .chain-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        /* Prompt blocks */
+        .prompt-block {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            width: 300px;
+            text-align: center;
+            position: relative;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: blockAppear 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .prompt-block:nth-child(1) { animation-delay: 0.3s; }
+        .prompt-block:nth-child(3) { animation-delay: 0.6s; }
+        .prompt-block:nth-child(5) { animation-delay: 0.9s; }
+
+        @keyframes blockAppear {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .prompt-block:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(78, 205, 196, 0.3);
+            border-color: #4ECDC4;
+        }
+
+        .block-number {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            color: #0A2540;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.3rem;
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.5);
+        }
+
+        .block-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #FFD93D;
+            margin-bottom: 15px;
+        }
+
+        .block-content {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        .block-output {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        /* Chain connectors */
+        .chain-connector {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            opacity: 0;
+            animation: connectorFade 0.5s ease-out forwards;
+        }
+
+        .chain-connector:nth-child(2) { animation-delay: 0.5s; }
+        .chain-connector:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes connectorFade {
+            to { opacity: 1; }
+        }
+
+        .connector-arrow {
+            font-size: 3rem;
+            color: #4ECDC4;
+            animation: arrowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+
+        .connector-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4ECDC4, transparent);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: -1;
+        }
+
+        /* Example section */
+        .example-section {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.05), rgba(78, 205, 196, 0.05));
+            border: 2px solid rgba(255, 217, 61, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            opacity: 0;
+            animation: exampleReveal 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes exampleReveal {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .example-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FFD93D;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .example-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .example-step {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: stepSlide 0.5s ease-out forwards;
+        }
+
+        .example-step:nth-child(1) { animation-delay: 2s; }
+        .example-step:nth-child(2) { animation-delay: 2.2s; }
+        .example-step:nth-child(3) { animation-delay: 2.4s; }
+
+        @keyframes stepSlide {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            color: #4ECDC4;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .step-prompt {
+            font-size: 1rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Benefits */
+        .benefits {
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 3s forwards;
+        }
+
+        .benefits-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 15px;
+        }
+
+        .benefit-tag {
+            display: inline-block;
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 8px 20px;
+            margin: 5px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .benefit-tag:hover {
+            background: rgba(78, 205, 196, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        /* Animated chain effect */
+        .chain-animation {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #FFD93D;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Chain reaction background -->
+    <div class="chain-bg" id="chainBg"></div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="chain-icon">🔗</div>
+            <h1 class="main-title">Prompt Chaining</h1>
+            <p class="subtitle">Transformez des prompts simples en workflows puissants !</p>
+        </div>
+
+        <!-- Chain visualization -->
+        <div class="chain-container">
+            <!-- Prompt 1 -->
+            <div class="prompt-block">
+                <div class="block-number">1</div>
+                <h3 class="block-title">ANALYSE</h3>
+                <p class="block-content">
+                    "Analyse nos ventes 2024 par région et produit"
+                </p>
+                <div class="block-output">
+                    → Output A<br>
+                    (Données structurées)
+                </div>
+            </div>
+
+            <!-- Connector 1 -->
+            <div class="chain-connector">
+                <div class="connector-line"></div>
+                <div class="connector-arrow">➤</div>
+            </div>
+
+            <!-- Prompt 2 -->
+            <div class="prompt-block">
+                <div class="block-number">2</div>
+                <h3 class="block-title">INSIGHTS</h3>
+                <p class="block-content">
+                    "Utilise Output A pour identifier les 3 opportunités principales"
+                </p>
+                <div class="block-output">
+                    → Output B<br>
+                    (Opportunités clés)
+                </div>
+            </div>
+
+            <!-- Connector 2 -->
+            <div class="chain-connector">
+                <div class="connector-line"></div>
+                <div class="connector-arrow">➤</div>
+            </div>
+
+            <!-- Prompt 3 -->
+            <div class="prompt-block">
+                <div class="block-number">3</div>
+                <h3 class="block-title">ACTION</h3>
+                <p class="block-content">
+                    "Combine A+B pour créer un plan d'action détaillé"
+                </p>
+                <div class="block-output">
+                    → RÉSULTAT FINAL<br>
+                    (Plan stratégique)
+                </div>
+            </div>
+        </div>
+
+        <!-- Example section -->
+        <div class="example-section">
+            <h2 class="example-title">🎯 EXEMPLE CONCRET : Stratégie de Croissance</h2>
+            <div class="example-steps">
+                <div class="example-step">
+                    <div class="step-label">PROMPT 1 - Analyse</div>
+                    <div class="step-prompt">
+                        "Analyse nos ventes 2024 :<br>
+                        - Top 10 clients<br>
+                        - Produits stars<br>
+                        - Zones géographiques"
+                    </div>
+                </div>
+                <div class="example-step">
+                    <div class="step-label">PROMPT 2 - Opportunités</div>
+                    <div class="step-prompt">
+                        "Basé sur l'analyse, identifie :<br>
+                        - Segments sous-exploités<br>
+                        - Cross-sell potentiel<br>
+                        - Nouveaux marchés"
+                    </div>
+                </div>
+                <div class="example-step">
+                    <div class="step-label">PROMPT 3 - Plan d'Action</div>
+                    <div class="step-prompt">
+                        "Crée un roadmap 90 jours :<br>
+                        - Actions par équipe<br>
+                        - KPIs de suivi<br>
+                        - Budget nécessaire"
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits -->
+        <div class="benefits">
+            <h3 class="benefits-title">💡 C'est la différence entre un ASSISTANT et un STRATEGIC PARTNER !</h3>
+            <div>
+                <span class="benefit-tag">✅ Analyses profondes</span>
+                <span class="benefit-tag">✅ Cohérence garantie</span>
+                <span class="benefit-tag">✅ Résultats actionnables</span>
+                <span class="benefit-tag">✅ Gain de temps x10</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Créer l'effet de chaîne en arrière-plan
+        function createChainBackground() {
+            const bg = document.getElementById('chainBg');
+            
+            // Créer une grille de maillons
+            for (let i = 0; i < 20; i++) {
+                for (let j = 0; j < 10; j++) {
+                    const link = document.createElement('div');
+                    link.className = 'chain-link';
+                    link.style.left = (i * 5 + 2.5) + '%';
+                    link.style.top = (j * 10 + 5) + '%';
+                    
+                    bg.appendChild(link);
+                    
+                    // Animation en cascade
+                    setTimeout(() => {
+                        link.style.opacity = '1';
+                        link.style.transform = 'scale(1.2)';
+                        
+                        setTimeout(() => {
+                            link.style.transform = 'scale(1)';
+                        }, 300);
+                    }, (i + j) * 50);
+                }
+            }
+        }
+
+        createChainBackground();
+
+        // Animation de flux entre les blocs
+        function createFlowAnimation() {
+            const connectors = document.querySelectorAll('.chain-connector');
+            
+            setInterval(() => {
+                connectors.forEach((connector, index) => {
+                    setTimeout(() => {
+                        const particle = document.createElement('div');
+                        particle.className = 'chain-animation';
+                        
+                        const rect = connector.getBoundingClientRect();
+                        particle.style.left = rect.left + 'px';
+                        particle.style.top = rect.top + rect.height / 2 - 10 + 'px';
+                        
+                        document.body.appendChild(particle);
+                        
+                        particle.animate([
+                            {
+                                transform: 'translateX(0)',
+                                opacity: 1
+                            },
+                            {
+                                transform: 'translateX(80px)',
+                                opacity: 0
+                            }
+                        ], {
+                            duration: 1000,
+                            easing: 'ease-in-out'
+                        }).onfinish = () => particle.remove();
+                    }, index * 500);
+                });
+            }, 2000);
+        }
+
+        setTimeout(createFlowAnimation, 1500);
+
+        // Effet domino sur les blocs
+        const blocks = document.querySelectorAll('.prompt-block');
+        blocks.forEach((block, index) => {
+            block.addEventListener('mouseenter', () => {
+                // Animer le bloc actuel
+                block.style.transform = 'translateY(-10px) scale(1.05)';
+                
+                // Créer un effet de propagation
+                blocks.forEach((otherBlock, otherIndex) => {
+                    if (otherIndex > index) {
+                        setTimeout(() => {
+                            otherBlock.style.transform = 'translateY(-5px)';
+                            
+                            setTimeout(() => {
+                                otherBlock.style.transform = 'translateY(0)';
+                            }, 300);
+                        }, (otherIndex - index) * 100);
+                    }
+                });
+            });
+            
+            block.addEventListener('mouseleave', () => {
+                block.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Animation des outputs
+        const outputs = document.querySelectorAll('.block-output');
+        setInterval(() => {
+            outputs.forEach((output, index) => {
+                setTimeout(() => {
+                    output.style.background = 'rgba(78, 205, 196, 0.2)';
+                    output.style.borderColor = '#4ECDC4';
+                    output.style.transform = 'scale(1.02)';
+                    
+                    setTimeout(() => {
+                        output.style.background = 'rgba(78, 205, 196, 0.1)';
+                        output.style.borderColor = 'rgba(78, 205, 196, 0.3)';
+                        output.style.transform = 'scale(1)';
+                    }, 500);
+                }, index * 300);
+            });
+        }, 3000);
+
+        // Particules sur les benefit tags
+        const benefitTags = document.querySelectorAll('.benefit-tag');
+        benefitTags.forEach(tag => {
+            tag.addEventListener('mouseenter', () => {
+                for (let i = 0; i < 5; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.position = 'absolute';
+                    particle.style.width = '4px';
+                    particle.style.height = '4px';
+                    particle.style.background = '#4ECDC4';
+                    particle.style.borderRadius = '50%';
+                    particle.style.pointerEvents = 'none';
+                    
+                    const rect = tag.getBoundingClientRect();
+                    const x = rect.left + Math.random() * rect.width;
+                    const y = rect.top + rect.height / 2;
+                    
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+                    
+                    document.body.appendChild(particle);
+                    
+                    particle.animate([
+                        {
+                            transform: 'translateY(0) scale(1)',
+                            opacity: 1
+                        },
+                        {
+                            transform: `translateY(-30px) scale(0)`,
+                            opacity: 0
+                        }
+                    ], {
+                        duration: 800,
+                        easing: 'ease-out'
+                    }).onfinish = () => particle.remove();
+                }
+            });
+        });
+
+        // Animation continue de l'icône
+        const icon = document.querySelector('.chain-icon');
+        setInterval(() => {
+            icon.style.filter = 'drop-shadow(0 0 20px rgba(78, 205, 196, 0.8))';
+            
+            setTimeout(() => {
+                icon.style.filter = 'none';
+            }, 1000);
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

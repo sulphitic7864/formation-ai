@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Attention Résout l'Ambiguïté - Démonstration Interactive</title>
+    <link rel="stylesheet" href="../../../presentation_template_optimized.css">
+    <style>
+        /* Styles spécifiques à cette slide */
+        
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header compact */
+        h1 {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Container de la démonstration */
+        .demo-container {
+            flex: 1;
+            display: flex;
+            gap: 1.5vh;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        /* Panneau gauche - Phrase */
+        .sentence-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sentence-label {
+            font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+            color: #FF6B00;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Container de la phrase */
+        .sentence-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sentence {
+            font-size: clamp(1.3rem, 2.2vw, 2rem);
+            line-height: 1.8;
+            font-weight: 400;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        .word {
+            position: relative;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .word.analyzing {
+            background: rgba(78, 205, 196, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .word.highlighted {
+            background: rgba(255, 107, 0, 0.3);
+            color: #FFD93D;
+            font-weight: 600;
+            transform: scale(1.05);
+        }
+
+        /* Indicateur d'attention */
+        .attention-indicator {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #FF6B00;
+            color: #0A2540;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .word.highlighted .attention-indicator {
+            opacity: 1;
+        }
+
+        /* Panneau droit - Analyse */
+        .analysis-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .analysis-label {
+            font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+            color: #4ECDC4;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Container des analyses */
+        .analysis-container {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .analysis-item {
+            background: rgba(78, 205, 196, 0.05);
+            border: 1px solid rgba(78, 205, 196, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateX(20px);
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .analysis-word {
+            font-size: clamp(1rem, 1.4vw, 1.3rem);
+            font-weight: 700;
+            color: #FFD93D;
+            margin-bottom: 8px;
+        }
+
+        .analysis-context {
+            font-size: clamp(0.8rem, 1.1vw, 1rem);
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+        }
+
+        .context-highlight {
+            background: rgba(255, 107, 0, 0.2);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        /* Flèches de connexion */
+        .connection-arrows {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .arrow-path {
+            stroke: #4ECDC4;
+            stroke-width: 2;
+            fill: none;
+            opacity: 0;
+            stroke-dasharray: 5, 5;
+            animation: drawPath 1s ease-out forwards;
+        }
+
+        @keyframes drawPath {
+            to {
+                opacity: 0.6;
+                stroke-dashoffset: 0;
+            }
+        }
+
+        /* Bouton de démarrage */
+        .start-button {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            color: #0A2540;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        .start-button:hover {
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 0, 0.4);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* États de l'analyse */
+        .analysis-state {
+            text-align: center;
+            padding: 30px;
+            font-size: clamp(0.9rem, 1.3vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .demo-container {
+                flex-direction: column;
+                gap: 1.5vh;
+            }
+            
+            .sentence {
+                font-size: clamp(1.1rem, 3vw, 1.8rem);
+            }
+        }
+
+        @media (max-height: 800px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+            
+            h1 {
+                margin-bottom: 10px;
+            }
+            
+            .sentence-display {
+                padding: 20px;
+            }
+            
+            .analysis-item {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <svg class="connection-arrows" id="arrows"></svg>
+    
+    <div class="slide-container">
+        <h1>L'Attention Résout <span class="highlight">l'Ambiguïté</span></h1>
+        
+        <div class="demo-container">
+            <!-- Panneau gauche - Phrase -->
+            <div class="sentence-panel">
+                <div class="sentence-label">📝 Phrase à analyser</div>
+                <div class="sentence-display">
+                    <div class="sentence" id="sentence">
+                        <span class="word" data-index="0">Le</span>
+                        <span class="word" data-index="1">cours
+                            <span class="attention-indicator">finance?</span>
+                        </span>
+                        <span class="word" data-index="2">de</span>
+                        <span class="word" data-index="3">l'action
+                            <span class="attention-indicator">finance?</span>
+                        </span>
+                        <span class="word" data-index="4">Total
+                            <span class="attention-indicator">entreprise?</span>
+                        </span>
+                        <span class="word" data-index="5">monte</span>
+                        <span class="word" data-index="6">après</span>
+                        <span class="word" data-index="7">l'annonce</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Panneau droit - Analyse -->
+            <div class="analysis-panel">
+                <div class="analysis-label">🔍 Analyse par Attention</div>
+                <div class="analysis-container" id="analysisContainer">
+                    <div class="analysis-state">
+                        Cliquez sur "Analyser" pour voir comment l'IA résout les ambiguïtés
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="start-button" id="startBtn" onclick="startAnalysis()">
+            🚀 Analyser avec l'Attention
+        </button>
+    </div>
+
+    <script>
+        let isAnalyzing = false;
+        const analysisSteps = [
+            {
+                word: 'cours',
+                index: 1,
+                analysis: 'Grâce au contexte "action" et "monte", l\'IA identifie qu\'il s\'agit du <span class="context-highlight">cours boursier</span> (prix) et non d\'un cours magistral.',
+                relatedWords: [3, 5]
+            },
+            {
+                word: 'action',
+                index: 3,
+                analysis: 'Le contexte financier avec "cours" et "Total" (entreprise) confirme qu\'il s\'agit d\'une <span class="context-highlight">action boursière</span>, pas d\'une action au sens général.',
+                relatedWords: [1, 4]
+            },
+            {
+                word: 'Total',
+                index: 4,
+                analysis: 'La présence de "action" et "annonce" indique clairement qu\'il s\'agit de l\'<span class="context-highlight">entreprise Total</span>, pas de l\'adjectif "total".',
+                relatedWords: [3, 7]
+            }
+        ];
+
+        function startAnalysis() {
+            if (isAnalyzing) return;
+            
+            isAnalyzing = true;
+            const btn = document.getElementById('startBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Analyse en cours...';
+            
+            // Clear previous analysis
+            const container = document.getElementById('analysisContainer');
+            container.innerHTML = '';
+            
+            // Clear all highlights
+            document.querySelectorAll('.word').forEach(w => {
+                w.classList.remove('highlighted', 'analyzing');
+            });
+            
+            // Clear arrows
+            document.getElementById('arrows').innerHTML = '';
+            
+            // Start step-by-step analysis
+            analyzeStep(0);
+        }
+
+        function analyzeStep(stepIndex) {
+            if (stepIndex >= analysisSteps.length) {
+                finishAnalysis();
+                return;
+            }
+            
+            const step = analysisSteps[stepIndex];
+            const words = document.querySelectorAll('.word');
+            
+            // Highlight current word
+            words[step.index].classList.add('highlighted');
+            
+            // Show analyzing effect on related words
+            step.relatedWords.forEach(idx => {
+                words[idx].classList.add('analyzing');
+            });
+            
+            // Draw arrows
+            setTimeout(() => {
+                drawArrows(step.index, step.relatedWords);
+            }, 300);
+            
+            // Add analysis
+            setTimeout(() => {
+                addAnalysisItem(step);
+                
+                // Clear analyzing effect
+                setTimeout(() => {
+                    step.relatedWords.forEach(idx => {
+                        words[idx].classList.remove('analyzing');
+                    });
+                    
+                    // Next step
+                    setTimeout(() => {
+                        analyzeStep(stepIndex + 1);
+                    }, 1000);
+                }, 1500);
+            }, 800);
+        }
+
+        function addAnalysisItem(step) {
+            const container = document.getElementById('analysisContainer');
+            const item = document.createElement('div');
+            item.className = 'analysis-item';
+            item.style.animationDelay = '0s';
+            item.innerHTML = `
+                <div class="analysis-word">"${step.word}"</div>
+                <div class="analysis-context">${step.analysis}</div>
+            `;
+            container.appendChild(item);
+        }
+
+        function drawArrows(fromIndex, toIndices) {
+            const svg = document.getElementById('arrows');
+            const words = document.querySelectorAll('.word');
+            const fromWord = words[fromIndex];
+            const fromRect = fromWord.getBoundingClientRect();
+            
+            toIndices.forEach((toIndex, i) => {
+                const toWord = words[toIndex];
+                const toRect = toWord.getBoundingClientRect();
+                
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.classList.add('arrow-path');
+                path.style.animationDelay = `${i * 0.2}s`;
+                
+                const startX = fromRect.left + fromRect.width / 2;
+                const startY = fromRect.top + fromRect.height / 2;
+                const endX = toRect.left + toRect.width / 2;
+                const endY = toRect.top + toRect.height / 2;
+                
+                const controlX = (startX + endX) / 2;
+                const controlY = Math.min(startY, endY) - 50;
+                
+                path.setAttribute('d', `M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${endY}`);
+                svg.appendChild(path);
+            });
+        }
+
+        function finishAnalysis() {
+            const btn = document.getElementById('startBtn');
+            btn.disabled = false;
+            btn.textContent = '✨ Réanalyser';
+            btn.style.background = 'linear-gradient(135deg, #4ECDC4, #6EDDD6)';
+            
+            // Add final message
+            setTimeout(() => {
+                const container = document.getElementById('analysisContainer');
+                const finalMsg = document.createElement('div');
+                finalMsg.className = 'analysis-item';
+                finalMsg.style.background = 'rgba(255, 107, 0, 0.1)';
+                finalMsg.style.borderColor = '#FF6B00';
+                finalMsg.innerHTML = `
+                    <div class="analysis-word">✅ Analyse complète</div>
+                    <div class="analysis-context">
+                        L'IA a résolu toutes les ambiguïtés en analysant les <span class="context-highlight">relations contextuelles</span> entre les mots !
+                    </div>
+                `;
+                container.appendChild(finalMsg);
+            }, 500);
+            
+            isAnalyzing = false;
+        }
+
+        // Hover effect on words
+        document.querySelectorAll('.word').forEach(word => {
+            word.addEventListener('mouseenter', function() {
+                if (!this.classList.contains('highlighted')) {
+                    this.style.background = 'rgba(255, 255, 255, 0.1)';
+                }
+            });
+            
+            word.addEventListener('mouseleave', function() {
+                if (!this.classList.contains('highlighted')) {
+                    this.style.background = 'transparent';
+                }
+            });
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ce qui vous attend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de particules énergétiques */
+        .energy-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .energy-line {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, #4ECDC4, transparent);
+            opacity: 0.3;
+            animation: energyFlow 3s ease-in-out infinite;
+        }
+
+        @keyframes energyFlow {
+            from {
+                height: 0;
+                top: 50%;
+            }
+            to {
+                height: 100%;
+                top: -50%;
+            }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 60px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Titre principal */
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .title-highlight {
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Timeline container */
+        .timeline-container {
+            position: relative;
+            margin-bottom: 60px;
+        }
+
+        /* Ligne centrale */
+        .timeline-line {
+            position: absolute;
+            left: 5%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #FF6B00, #FFD93D, #4ECDC4);
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: growLine 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes growLine {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) scaleY(0);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) scaleY(1);
+            }
+        }
+
+        /* Étapes */
+        .timeline-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+            position: relative;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            opacity: 0;
+            animation: fadeInStep 0.8s ease-out forwards;
+        }
+
+        .step:nth-child(1) { animation-delay: 0.8s; }
+        .step:nth-child(2) { animation-delay: 1s; }
+        .step:nth-child(3) { animation-delay: 1.2s; }
+
+        @keyframes fadeInStep {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .step:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .step:nth-child(even) .step-content {
+            text-align: right;
+        }
+
+        /* Numéro de l'étape */
+        .step-number {
+            position: absolute;
+            left: 5%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: #0A2540;
+            border: 3px solid #4ECDC4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #4ECDC4;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover .step-number {
+            transform: translateX(-50%) scale(1.2);
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.5);
+        }
+
+        /* Contenu de l'étape */
+        .step-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover .step-content {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(78, 205, 196, 0.2);
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #FFD93D;
+        }
+
+        .step-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        /* Promesse finale */
+        .final-promise {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleY(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        .promise-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .promise-highlight {
+            color: #4ECDC4;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        /* Call to action */
+        .cta-container {
+            opacity: 0;
+            animation: bounceIn 0.8s ease-out 2s forwards;
+        }
+
+        @keyframes bounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .cta-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #FFD93D;
+            text-shadow: 0 0 20px rgba(255, 217, 61, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Icônes flottantes */
+        .floating-icon {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0.1;
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+            75% {
+                transform: translateY(20px) rotate(-5deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .step {
+                flex-direction: column !important;
+                text-align: center !important;
+            }
+            .step-content {
+                text-align: center !important;
+            }
+            .timeline-line {
+                display: none;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Champ d'énergie -->
+    <div class="energy-field">
+        <div class="energy-line" style="left: 20%; animation-delay: 0s;"></div>
+        <div class="energy-line" style="left: 40%; animation-delay: 0.5s;"></div>
+        <div class="energy-line" style="left: 60%; animation-delay: 1s;"></div>
+        <div class="energy-line" style="left: 80%; animation-delay: 1.5s;"></div>
+    </div>
+
+    <!-- Icônes flottantes -->
+    <div class="floating-icon" style="left: 10%; top: 15%; animation-delay: 0s;">🎯</div>
+    <div class="floating-icon" style="right: 15%; top: 20%; animation-delay: 3s;">💡</div>
+    <div class="floating-icon" style="left: 20%; bottom: 25%; animation-delay: 6s;">📝</div>
+    <div class="floating-icon" style="right: 10%; bottom: 20%; animation-delay: 9s;">🚀</div>
+
+    <div class="main-container">
+        <!-- Titre principal -->
+        <h1 class="main-title">
+            Dans les <span class="title-highlight">37 prochaines minutes</span>, vous allez :
+        </h1>
+
+        <!-- Timeline -->
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+            <div class="timeline-steps">
+                <!-- Étape 1 -->
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3 class="step-title">MAÎTRISER</h3>
+                        <p class="step-desc">
+                            Chaque composant de R-C-I-F<br>
+                            avec des exemples concrets
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Étape 2 -->
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3 class="step-title">PRATIQUER</h3>
+                        <p class="step-desc">
+                            Sur VOS cas métiers réels<br>
+                            avec feedback immédiat
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Étape 3 -->
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3 class="step-title">REPARTIR</h3>
+                        <p class="step-desc">
+                            Avec des templates prêts à l'emploi<br>
+                            adaptés à votre métier
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Promesse finale -->
+        <div class="final-promise">
+            <p class="promise-text">
+                Et je vous promets... à la fin de cette session,<br>
+                vous ne verrez plus <span class="promise-highlight">JAMAIS</span> l'IA de la même façon.
+            </p>
+        </div>
+
+        <!-- Call to action -->
+        <div class="cta-container">
+            <p class="cta-text">Prêts à devenir des EXPERTS du prompting ? 🔥</p>
+        </div>
+    </div>
+
+    <script>
+        // Créer des particules d'énergie
+        function createEnergyParticle() {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '6px';
+            particle.style.height = '6px';
+            particle.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4'][Math.floor(Math.random() * 3)];
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.bottom = '0';
+            
+            document.body.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translateY(0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translateY(-${window.innerHeight}px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 3000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Générer des particules continuellement
+        setInterval(createEnergyParticle, 200);
+
+        // Animation des numéros d'étape
+        const stepNumbers = document.querySelectorAll('.step-number');
+        let currentStep = 0;
+
+        setInterval(() => {
+            stepNumbers.forEach((number, index) => {
+                if (index === currentStep) {
+                    number.style.background = '#4ECDC4';
+                    number.style.color = '#0A2540';
+                    number.style.transform = 'translateX(-50%) scale(1.1)';
+                } else {
+                    number.style.background = '#0A2540';
+                    number.style.color = '#4ECDC4';
+                    number.style.transform = 'translateX(-50%) scale(1)';
+                }
+            });
+            currentStep = (currentStep + 1) % stepNumbers.length;
+        }, 2000);
+
+        // Effet de brillance sur la promesse
+        const finalPromise = document.querySelector('.final-promise');
+        setInterval(() => {
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            finalPromise.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 2000,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 3000);
+
+        // Animation des étapes au survol
+        const steps = document.querySelectorAll('.step');
+        steps.forEach(step => {
+            step.addEventListener('mouseenter', () => {
+                // Créer des étincelles
+                for (let i = 0; i < 10; i++) {
+                    createStepParticle(step);
+                }
+            });
+        });
+
+        function createStepParticle(step) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = '#4ECDC4';
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const content = step.querySelector('.step-content');
+            const rect = content.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            content.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

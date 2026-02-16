@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démonstration Few-Shot - Email Marketing Personnalisé</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated email particles */
+        .email-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.05;
+        }
+
+        .email-icon {
+            position: absolute;
+            font-size: 30px;
+            animation: emailFloat 15s linear infinite;
+        }
+
+        @keyframes emailFloat {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            to {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1600px;
+            width: 100%;
+            padding: 0 0px;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .demo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFD93D, #FF6B00);
+            color: #0A2540;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #FFD93D;
+        }
+
+        /* Examples showcase */
+        .examples-showcase {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .example-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 15px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardAppear 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .example-card:nth-child(1) { animation-delay: 0.3s; }
+        .example-card:nth-child(2) { animation-delay: 0.5s; }
+        .example-card:nth-child(3) { animation-delay: 0.7s; }
+
+        @keyframes cardAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .example-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(78, 205, 196, 0.3);
+        }
+
+        .persona-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .persona-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .persona-info {
+            flex: 1;
+        }
+
+        .persona-role {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4ECDC4;
+        }
+
+        .persona-traits {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .email-content {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .email-subject {
+            font-weight: 700;
+            color: #FFD93D;
+            margin-bottom: 10px;
+        }
+
+        .email-body {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .email-signature {
+            margin-top: 10px;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Test section */
+        .test-section {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border: 2px solid #FFD93D;
+            border-radius: 20px;
+            padding: 15px 30px;
+            position: relative;
+            opacity: 0;
+            animation: testReveal 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes testReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .test-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+        }
+
+        .test-instruction {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Two columns for test */
+        .test-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .test-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #FF6B00;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .test-output {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #4ECDC4;
+            border-radius: 15px;
+            padding: 15px;
+            position: relative;
+            opacity: 0;
+            animation: outputReveal 0.8s ease-out 2.5s forwards;
+        }
+
+        @keyframes outputReveal {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .section-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-input .section-label { color: #FF6B00; }
+        .test-output .section-label { color: #4ECDC4; }
+
+        /* Magic effect */
+        .magic-effect {
+            position: absolute;
+            top: -95px;
+            right: -5px;
+            font-size: 3rem;
+            animation: magicRotate 3s ease-in-out infinite;
+            opacity: 0;
+            animation: magicAppear 0.5s ease-out 3s forwards, magicRotate 3s ease-in-out 3.5s infinite;
+        }
+
+        @keyframes magicAppear {
+            to { opacity: 1; }
+        }
+
+        @keyframes magicRotate {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+        }
+
+        /* Highlight keywords */
+        .highlight {
+            background: linear-gradient(135deg, rgba(255, 217, 61, 0.2), rgba(255, 217, 61, 0.1));
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Copy button */
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid #4ECDC4;
+            color: #4ECDC4;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #4ECDC4;
+            color: #0A2540;
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Email background -->
+    <div class="email-bg" id="emailBg"></div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="demo-badge">💡 Application Killer</div>
+            <h1 class="main-title">Personnalisation d'Emails par Persona</h1>
+        </div>
+
+        <!-- Examples showcase -->
+        <div class="examples-showcase">
+            <!-- Exemple CFO -->
+            <div class="example-card">
+                <div class="persona-header">
+                    <div class="persona-icon">💼</div>
+                    <div class="persona-info">
+                        <div class="persona-role">CFO</div>
+                        <div class="persona-traits">Formel • ROI • Chiffres</div>
+                    </div>
+                </div>
+                <div class="email-content">
+                    <div class="email-subject">Objet: ROI garanti de 250% sur votre investissement data</div>
+                    <div class="email-body">
+                        Monsieur le Directeur Financier,<br><br>
+                        Les chiffres parlent : nos clients constatent une <span class="highlight">réduction moyenne de 23%</span> de leurs coûts opérationnels en 6 mois.<br><br>
+                        Tableau détaillé en PJ avec projections financières sur 3 ans.
+                    </div>
+                    <div class="email-signature">Cordialement</div>
+                </div>
+            </div>
+
+            <!-- Exemple CMO -->
+            <div class="example-card">
+                <div class="persona-header">
+                    <div class="persona-icon">🎨</div>
+                    <div class="persona-info">
+                        <div class="persona-role">CMO</div>
+                        <div class="persona-traits">Créatif • Innovation • Émotionnel</div>
+                    </div>
+                </div>
+                <div class="email-content">
+                    <div class="email-subject">Objet: 🚀 Transformez vos insights clients en croissance explosive !</div>
+                    <div class="email-body">
+                        Hello Sophie,<br><br>
+                        Imaginez <span class="highlight">prédire les tendances 3 mois à l'avance</span>... C'est ce que fait L'Oréal avec notre solution !<br><br>
+                        Découvrez leur success story en vidéo (2 min) : [lien]
+                    </div>
+                    <div class="email-signature">On se fait un café virtuel pour en parler ?<br>À très vite !</div>
+                </div>
+            </div>
+
+            <!-- Exemple CTO -->
+            <div class="example-card">
+                <div class="persona-header">
+                    <div class="persona-icon">⚙️</div>
+                    <div class="persona-info">
+                        <div class="persona-role">CTO</div>
+                        <div class="persona-traits">Technique • Direct • Performance</div>
+                    </div>
+                </div>
+                <div class="email-content">
+                    <div class="email-subject">Objet: Architecture API-first scalable - Benchmark tech inclus</div>
+                    <div class="email-body">
+                        Bonjour,<br><br>
+                        Stack : <span class="highlight">Python/FastAPI + Kubernetes</span>. Latence < 100ms. 99.9% uptime.<br><br>
+                        Doc technique complète : [lien GitHub]<br>
+                        Démo environnement sandbox disponible.
+                    </div>
+                    <div class="email-signature">Disponible pour un deep-dive technique ?<br>Best</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test section -->
+        <div class="test-section">
+            <div class="test-header">
+                <h2 class="test-title">🎯 TEST EN TEMPS RÉEL</h2>
+                <p class="test-instruction">L'IA va adapter le style pour un CDO (Chief Data Officer)</p>
+            </div>
+
+            <div class="test-content">
+                <!-- Input -->
+                <div class="test-input">
+                    <h3 class="section-label">
+                        <span>📝</span>
+                        NOUVEAU DÉFI
+                    </h3>
+                    <div class="persona-header">
+                        <div class="persona-icon" style="background: linear-gradient(135deg, #9B59B6, #8E44AD);">📊</div>
+                        <div class="persona-info">
+                            <div class="persona-role">CDO - Chief Data Officer</div>
+                            <div class="persona-traits">Banque • Gouvernance • Compliance</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 20px; color: rgba(255, 255, 255, 0.8);">
+                        Mission : Améliorer la gouvernance data<br>
+                        Contexte : Réglementation DORA/BCBS<br>
+                        Enjeu : Data quality & lineage
+                    </p>
+                </div>
+
+                <!-- Output -->
+                <div class="test-output">
+                    <button class="copy-btn">📋 Copier</button>
+                    <div class="magic-effect">✨</div>
+                    <h3 class="section-label">
+                        <span>🤖</span>
+                        EMAIL GÉNÉRÉ PAR L'IA
+                    </h3>
+                    <div class="email-content">
+                        <div class="email-subject">Objet: Gouvernance Data BCBS-239 ready - Framework complet de data lineage</div>
+                        <div class="email-body">
+                            Bonjour Madame la CDO,<br><br>
+                            Face aux exigences <span class="highlight">DORA et BCBS-239</span>, notre solution cartographie automatiquement vos flux data critiques avec :<br><br>
+                            • <span class="highlight">Data lineage end-to-end</span> certifié<br>
+                            • Quality scores temps réel (DQI > 95%)<br>
+                            • Audit trail complet pour régulateurs<br><br>
+                            BNP Paribas a réduit de 70% ses efforts de reporting réglementaire.<br><br>
+                            White paper "Banking Data Governance 2024" disponible.
+                        </div>
+                        <div class="email-signature">Workshop dédié avec notre expert BCBS ?<br>Bien cordialement</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Créer les emails flottants
+        function createEmailBackground() {
+            const bg = document.getElementById('emailBg');
+            const emojis = ['📧', '✉️', '💌', '📨', '📮'];
+            
+            for (let i = 0; i < 15; i++) {
+                const email = document.createElement('div');
+                email.className = 'email-icon';
+                email.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                email.style.left = Math.random() * 100 + '%';
+                email.style.animationDelay = Math.random() * 15 + 's';
+                email.style.animationDuration = (15 + Math.random() * 10) + 's';
+                
+                bg.appendChild(email);
+            }
+        }
+
+        createEmailBackground();
+
+        // Effet de brillance sur les exemples
+        const examples = document.querySelectorAll('.example-card');
+        examples.forEach((card, index) => {
+            card.addEventListener('mouseenter', () => {
+                const icon = card.querySelector('.persona-icon');
+                icon.style.transform = 'scale(1.2) rotate(10deg)';
+                icon.style.boxShadow = '0 0 20px rgba(255, 217, 61, 0.5)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                const icon = card.querySelector('.persona-icon');
+                icon.style.transform = 'scale(1) rotate(0deg)';
+                icon.style.boxShadow = 'none';
+            });
+        });
+
+        // Animation de typing pour l'output
+        setTimeout(() => {
+            const outputContent = document.querySelector('.test-output .email-content');
+            outputContent.style.opacity = '0';
+            
+            // Simuler l'écriture
+            let opacity = 0;
+            const fadeIn = setInterval(() => {
+                opacity += 0.05;
+                outputContent.style.opacity = opacity;
+                
+                if (opacity >= 1) {
+                    clearInterval(fadeIn);
+                    
+                    // Ajouter des particules de succès
+                    createSuccessParticles();
+                }
+            }, 50);
+        }, 3000);
+
+        // Particules de succès
+        function createSuccessParticles() {
+            const output = document.querySelector('.test-output');
+            const rect = output.getBoundingClientRect();
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = ['✨', '⭐', '💫'][Math.floor(Math.random() * 3)];
+                particle.style.position = 'absolute';
+                particle.style.fontSize = '20px';
+                particle.style.pointerEvents = 'none';
+                
+                const x = rect.left + Math.random() * rect.width;
+                const y = rect.top + Math.random() * rect.height;
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                document.body.appendChild(particle);
+                
+                particle.animate([
+                    {
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${(Math.random() - 0.5) * 200}px, -100px) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1500,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // Copy button functionality
+        document.querySelector('.copy-btn').addEventListener('click', function() {
+            this.textContent = '✅ Copié !';
+            this.style.background = '#4ECDC4';
+            this.style.color = '#0A2540';
+            
+            setTimeout(() => {
+                this.textContent = '📋 Copier';
+                this.style.background = 'rgba(78, 205, 196, 0.2)';
+                this.style.color = '#4ECDC4';
+            }, 2000);
+        });
+
+        // Highlight animation
+        const highlights = document.querySelectorAll('.highlight');
+        setInterval(() => {
+            highlights.forEach((highlight, index) => {
+                setTimeout(() => {
+                    highlight.style.background = 'linear-gradient(135deg, rgba(255, 217, 61, 0.4), rgba(255, 217, 61, 0.2))';
+                    highlight.style.transform = 'scale(1.05)';
+                    
+                    setTimeout(() => {
+                        highlight.style.background = 'linear-gradient(135deg, rgba(255, 217, 61, 0.2), rgba(255, 217, 61, 0.1))';
+                        highlight.style.transform = 'scale(1)';
+                    }, 300);
+                }, index * 100);
+            });
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

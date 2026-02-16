@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usages Métiers - Température Basse (0.1-0.3)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de gel/précision */
+        .frost-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(78, 205, 196, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Container principal - RÉDUIT */
+        .main-container {
+            max-width: 900px;
+            width: 100%;
+            padding: 0 40px;
+            z-index: 10;
+        }
+
+        /* Header avec indicateur température */
+        .temperature-header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .temp-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 30px;
+            background: rgba(78, 205, 196, 0.1);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .temp-icon {
+            font-size: 2rem;
+        }
+
+        .temp-value {
+            color: #4ECDC4;
+            font-weight: 800;
+        }
+
+        /* Grille des cas d'usage */
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .use-case-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(78, 205, 196, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            opacity: 0;
+            animation: slideUp 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .use-case-card:nth-child(1) { animation-delay: 0.3s; }
+        .use-case-card:nth-child(2) { animation-delay: 0.4s; }
+        .use-case-card:nth-child(3) { animation-delay: 0.5s; }
+        .use-case-card:nth-child(4) { animation-delay: 0.6s; }
+        .use-case-card:nth-child(5) { animation-delay: 0.7s; }
+        .use-case-card:nth-child(6) { animation-delay: 0.8s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .use-case-card:hover {
+            transform: translateY(-5px);
+            border-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            filter: hue-rotate(180deg);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #4ECDC4;
+        }
+
+        .card-description {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .example-prompt {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: left;
+        }
+
+        /* Message clé */
+        .key-message {
+            background: rgba(78, 205, 196, 0.05);
+            border-left: 4px solid #4ECDC4;
+            padding: 20px 30px;
+            margin-top: 40px;
+            border-radius: 0 10px 10px 0;
+            opacity: 0;
+            animation: slideIn 0.8s ease-out 1s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .key-message p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Top-K indicator */
+        .topk-note {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(78, 205, 196, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        /* Flocons de neige pour l'effet froid */
+        .snowflake {
+            position: absolute;
+            color: rgba(78, 205, 196, 0.3);
+            font-size: 20px;
+            animation: fall 10s linear infinite;
+        }
+
+        @keyframes fall {
+            from {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .use-cases-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Effet de gel -->
+    <div class="frost-effect"></div>
+
+    <!-- Flocons -->
+    <div class="snowflake" style="left: 10%; animation-delay: 0s;">❄️</div>
+    <div class="snowflake" style="left: 30%; animation-delay: 2s;">❄️</div>
+    <div class="snowflake" style="left: 50%; animation-delay: 4s;">❄️</div>
+    <div class="snowflake" style="left: 70%; animation-delay: 6s;">❄️</div>
+    <div class="snowflake" style="left: 90%; animation-delay: 8s;">❄️</div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="temperature-header">
+            <h1>Usages Métiers : <span style="color: #4ECDC4">Précision Maximale</span></h1>
+            <div class="temp-indicator">
+                <span class="temp-icon">❄️</span>
+                <span>Température</span>
+                <span class="temp-value">0.1 - 0.3</span>
+            </div>
+        </div>
+
+        <!-- Grille des cas d'usage -->
+        <div class="use-cases-grid">
+            <!-- Reporting Financier -->
+            <div class="use-case-card">
+                <div class="topk-note">Top-K: 1-3</div>
+                <div class="card-icon">📊</div>
+                <h3 class="card-title">Reporting Financier</h3>
+                <p class="card-description">
+                    Extraction précise de KPIs, calculs EBITDA, analyses de variance
+                </p>
+                <div class="example-prompt">
+                    "Calculer l'EBITDA Q4 2024 à partir des données consolidées"
+                </div>
+            </div>
+
+            <!-- Conformité Légale -->
+            <div class="use-case-card">
+                <div class="topk-note">Top-K: 1</div>
+                <div class="card-icon">⚖️</div>
+                <h3 class="card-title">Conformité & Légal</h3>
+                <p class="card-description">
+                    Vérification RGPD, clauses contractuelles, audit de conformité
+                </p>
+                <div class="example-prompt">
+                    "Vérifier conformité RGPD article 17 dans nos CGU"
+                </div>
+            </div>
+
+            <!-- Documentation Technique -->
+            <div class="use-case-card">
+                <div class="topk-note">Top-K: 1-2</div>
+                <div class="card-icon">📑</div>
+                <h3 class="card-title">Documentation API</h3>
+                <p class="card-description">
+                    Génération de specs techniques, documentation endpoints REST
+                </p>
+                <div class="example-prompt">
+                    "Documenter endpoint POST /api/v2/orders format OpenAPI"
+                </div>
+            </div>
+
+            <!-- Extraction de Données -->
+            <div class="use-case-card">
+                <div class="topk-note">Top-K: 1</div>
+                <div class="card-icon">🔍</div>
+                <h3 class="card-title">Extraction Structurée</h3>
+                <p class="card-description">
+                    Parsing de factures, extraction d'emails, données structurées
+                </p>
+                <div class="example-prompt">
+                    "Extraire montant HT, TVA, date de toutes les factures"
+                </div>
+            </div>
+
+            <!-- Traduction Technique -->
+            <div class="use-case-card">
+                <div class="topk-note">Top-K: 1-3</div>
+                <div class="card-icon">🌐</div>
+                <h3 class="card-title">Traduction Technique</h3>
+                <p class="card-description">
+                    Traduction de manuels, brevets, documents légaux
+                </p>
+                <div class="example-prompt">
+                    "Traduire brevet US123456 en français technique"
+                </div>
+            </div>
+
+            <!-- Validation de Code -->
+            <div class="use-case-card">
+                <div class="topk-note">Top-K: 1</div>
+                <div class="card-icon">🐛</div>
+                <h3 class="card-title">Code Review</h3>
+                <p class="card-description">
+                    Détection de bugs, vulnérabilités, respect des standards
+                </p>
+                <div class="example-prompt">
+                    "Analyser fonction authenticate() pour failles OWASP"
+                </div>
+            </div>
+        </div>
+
+        <!-- Message clé -->
+        <div class="key-message">
+            <p>
+                <strong>❄️ Température basse = Zéro créativité, 100% fiabilité</strong><br>
+                Idéal pour : extraction de données, calculs, vérifications, traductions techniques.<br>
+                À éviter pour : brainstorming, marketing créatif, génération d'idées.
+            </p>
+        </div>
+    </div>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

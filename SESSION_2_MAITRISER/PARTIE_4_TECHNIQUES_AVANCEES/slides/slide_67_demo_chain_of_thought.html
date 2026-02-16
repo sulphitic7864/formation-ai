@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démonstration Chain-of-Thought - Supply Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background avec flux logistique */
+        .supply-chain-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.05;
+        }
+
+        .flow-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4ECDC4, transparent);
+            animation: flow 5s linear infinite;
+        }
+
+        @keyframes flow {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1600px;
+            width: 100%;
+            padding: 0 0px;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .demo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            color: #0A2540;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4ECDC4;
+        }
+
+        /* Demo container */
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            height: 800px;
+        }
+
+        /* Prompt section */
+        .prompt-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            animation: slideInLeft 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FF6B00;
+        }
+
+        /* Prompt boxes */
+        .prompt-type {
+            margin-bottom: 20px;
+        }
+
+        .prompt-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quality-badge {
+            background: rgba(255, 107, 0, 0.2);
+            border: 1px solid #FF6B00;
+            padding: 2px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .prompt-text {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .prompt-text.enhanced {
+            border-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        /* Response section */
+        .response-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            animation: slideInRight 0.8s ease-out 0.8s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .response-section .section-title {
+            color: #4ECDC4;
+        }
+
+        /* Response content */
+        .response-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .response-step {
+            background: rgba(78, 205, 196, 0.05);
+            border-left: 3px solid #4ECDC4;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: stepAppear 0.5s ease-out forwards;
+        }
+
+        .response-step:nth-child(1) { animation-delay: 1.5s; }
+        .response-step:nth-child(2) { animation-delay: 2s; }
+        .response-step:nth-child(3) { animation-delay: 2.5s; }
+        .response-step:nth-child(4) { animation-delay: 3s; }
+        .response-step:nth-child(5) { animation-delay: 3.5s; }
+
+        @keyframes stepAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            background: #4ECDC4;
+            color: #0A2540;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .step-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #FFD93D;
+        }
+
+        .step-content {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .metric {
+            display: inline-block;
+            background: rgba(255, 217, 61, 0.1);
+            border: 1px solid rgba(255, 217, 61, 0.3);
+            border-radius: 5px;
+            padding: 2px 8px;
+            margin: 2px;
+            font-weight: 600;
+            color: #FFD93D;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 1.2s forwards;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ECDC4;
+            border-radius: 50%;
+            animation: typing 1.4s ease-in-out infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: scale(1); opacity: 0.5; }
+            30% { transform: scale(1.3); opacity: 1; }
+        }
+
+        /* Impact indicator */
+        .impact-box {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(255, 217, 61, 0.1));
+            border: 2px solid #4ECDC4;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            text-align: center;
+            opacity: 0;
+            animation: bounceIn 0.8s ease-out 4s forwards;
+        }
+
+        @keyframes bounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .impact-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+        }
+
+        .impact-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #FFD93D;
+            text-shadow: 0 0 20px rgba(255, 217, 61, 0.5);
+        }
+
+        /* Scrollbar personnalisée */
+        .response-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .response-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .response-content::-webkit-scrollbar-thumb {
+            background: #4ECDC4;
+            border-radius: 3px;
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Background supply chain -->
+    <div class="supply-chain-bg" id="supplyChainBg"></div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="demo-badge">🚀 Démonstration Live</div>
+            <h1 class="main-title">Chain-of-Thought : Optimisation Supply Chain</h1>
+        </div>
+
+        <!-- Demo container -->
+        <div class="demo-container">
+            <!-- Prompt section -->
+            <div class="prompt-section">
+                <div class="section-header">
+                    <span class="section-icon">💬</span>
+                    <h2 class="section-title">PROMPTS</h2>
+                </div>
+
+                <div class="prompt-type">
+                    <div class="prompt-label">
+                        ❌ Prompt basique
+                        <span class="quality-badge">Limité</span>
+                    </div>
+                    <div class="prompt-text">
+                        "Comment réduire nos coûts logistiques ?"
+                    </div>
+                </div>
+
+                <div class="prompt-type">
+                    <div class="prompt-label">
+                        ✅ Prompt Chain-of-Thought
+                        <span class="quality-badge" style="background: rgba(78, 205, 196, 0.2); border-color: #4ECDC4; color: #4ECDC4;">Puissant</span>
+                    </div>
+                    <div class="prompt-text enhanced">
+                        "Analyse étape par étape notre supply chain :<br><br>
+                        1. Identifie les postes de coûts<br>
+                        2. Calcule l'impact de chaque poste<br>
+                        3. Propose des optimisations chiffrées<br>
+                        4. Priorise par ROI<br><br>
+                        Contexte : E-commerce, 50M€ CA, 3 entrepôts"
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response section -->
+            <div class="response-section">
+                <div class="section-header">
+                    <span class="section-icon">🤖</span>
+                    <h2 class="section-title">RÉPONSE IA</h2>
+                </div>
+
+                <div class="response-content">
+                    <div class="response-step">
+                        <div class="step-header">
+                            <div class="step-number">1</div>
+                            <div class="step-title">Analyse des coûts actuels</div>
+                        </div>
+                        <div class="step-content">
+                            • Transport : <span class="metric">4.2M€/an (8.4% CA)</span><br>
+                            • Stockage : <span class="metric">2.1M€/an (4.2% CA)</span><br>
+                            • Manutention : <span class="metric">1.5M€/an (3% CA)</span><br>
+                            • Retours : <span class="metric">1.2M€/an (2.4% CA)</span><br>
+                            <strong>Total : 9M€ (18% du CA vs 12% benchmark)</strong>
+                        </div>
+                    </div>
+
+                    <div class="response-step">
+                        <div class="step-header">
+                            <div class="step-number">2</div>
+                            <div class="step-title">Points critiques identifiés</div>
+                        </div>
+                        <div class="step-content">
+                            • Surcapacité entrepôt Nord : <span class="metric">-65% utilisation</span><br>
+                            • Transport express suruilisé : <span class="metric">35% des envois</span><br>
+                            • Taux de retour élevé : <span class="metric">18% vs 10% marché</span>
+                        </div>
+                    </div>
+
+                    <div class="response-step">
+                        <div class="step-header">
+                            <div class="step-number">3</div>
+                            <div class="step-title">Optimisations recommandées</div>
+                        </div>
+                        <div class="step-content">
+                            <strong>A. Consolidation entrepôts</strong><br>
+                            → Fermer Nord, renforcer Centre<br>
+                            → Économie : <span class="metric">800K€/an</span><br><br>
+                            
+                            <strong>B. Optimisation transport</strong><br>
+                            → IA prédictive pour livraisons<br>
+                            → Économie : <span class="metric">600K€/an</span><br><br>
+                            
+                            <strong>C. Réduction retours</strong><br>
+                            → Améliorer fiches produits<br>
+                            → Économie : <span class="metric">400K€/an</span>
+                        </div>
+                    </div>
+
+                    <div class="response-step">
+                        <div class="step-header">
+                            <div class="step-number">4</div>
+                            <div class="step-title">Priorisation par ROI</div>
+                        </div>
+                        <div class="step-content">
+                            <strong>1. Quick Win :</strong> Optimisation transport<br>
+                            ROI : <span class="metric">300% en 6 mois</span><br><br>
+                            
+                            <strong>2. Moyen terme :</strong> Réduction retours<br>
+                            ROI : <span class="metric">200% en 9 mois</span><br><br>
+                            
+                            <strong>3. Transformation :</strong> Consolidation<br>
+                            ROI : <span class="metric">150% en 18 mois</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="impact-box">
+                    <div class="impact-title">💰 IMPACT TOTAL PROJETÉ</div>
+                    <div class="impact-value">1.8M€/an</div>
+                </div>
+
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Créer les lignes de flux supply chain
+        function createSupplyChainFlow() {
+            const bg = document.getElementById('supplyChainBg');
+            
+            for (let i = 0; i < 10; i++) {
+                const line = document.createElement('div');
+                line.className = 'flow-line';
+                line.style.top = (i * 10 + 5) + '%';
+                line.style.animationDelay = (i * 0.5) + 's';
+                bg.appendChild(line);
+            }
+        }
+
+        createSupplyChainFlow();
+
+        // Effet de surbrillance progressive des steps
+        const steps = document.querySelectorAll('.response-step');
+        steps.forEach((step, index) => {
+            step.addEventListener('animationend', () => {
+                // Ajouter un effet de glow
+                step.style.boxShadow = '0 0 20px rgba(78, 205, 196, 0.3)';
+                
+                // Animer les métriques
+                const metrics = step.querySelectorAll('.metric');
+                metrics.forEach((metric, i) => {
+                    setTimeout(() => {
+                        metric.style.transform = 'scale(1.1)';
+                        metric.style.boxShadow = '0 0 10px rgba(255, 217, 61, 0.5)';
+                        
+                        setTimeout(() => {
+                            metric.style.transform = 'scale(1)';
+                        }, 300);
+                    }, i * 200);
+                });
+            });
+        });
+
+        // Animation de la valeur d'impact
+        setTimeout(() => {
+            const impactValue = document.querySelector('.impact-value');
+            let current = 0;
+            const target = 1.8;
+            const increment = target / 50;
+            
+            const counter = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(counter);
+                }
+                impactValue.textContent = current.toFixed(1) + 'M€/an';
+            }, 30);
+        }, 4500);
+
+        // Particules d'économies
+        setInterval(() => {
+            const particle = document.createElement('div');
+            particle.textContent = '€';
+            particle.style.position = 'absolute';
+            particle.style.fontSize = '20px';
+            particle.style.color = '#FFD93D';
+            particle.style.pointerEvents = 'none';
+            
+            const responseSection = document.querySelector('.response-section');
+            const rect = responseSection.getBoundingClientRect();
+            
+            particle.style.left = rect.left + Math.random() * rect.width + 'px';
+            particle.style.bottom = '20px';
+            
+            document.body.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translateY(0) rotate(0deg)',
+                    opacity: 1
+                },
+                {
+                    transform: `translateY(-${window.innerHeight}px) rotate(360deg)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 5000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }, 1000);
+
+        // Effet de comparaison au survol
+        const prompts = document.querySelectorAll('.prompt-text');
+        prompts.forEach(prompt => {
+            prompt.addEventListener('mouseenter', () => {
+                prompt.style.transform = 'scale(1.02)';
+                prompt.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.3)';
+            });
+            
+            prompt.addEventListener('mouseleave', () => {
+                prompt.style.transform = 'scale(1)';
+                prompt.style.boxShadow = 'none';
+            });
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Ambiguïté : Le Défi de l'Ancien Monde</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Effet de flou artistique en arrière-plan */
+        .blur-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .blur-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+        }
+
+        .blur-1 {
+            width: 34vw;
+            height: 34vw;
+            background: #FF6B00;
+            top: -20%;
+            left: -10%;
+            animation: float1 20s infinite ease-in-out;
+        }
+
+        .blur-2 {
+            width: 29vw;
+            height: 29vw;
+            background: #4ECDC4;
+            bottom: -20%;
+            right: -10%;
+            animation: float2 25s infinite ease-in-out;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(10vw, 5vh); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-10vw, -5vh); }
+        }
+
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Titre responsive */
+        h1 {
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 35px;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        /* Container de la phrase responsive */
+        .sentence-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 0.2vw solid rgba(255, 255, 255, 0.1);
+            border-radius: 2vw;
+            padding: 4vh 5vw;
+            margin-bottom: 35px;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .sentence {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 300;
+            text-align: center;
+            line-height: 1.5;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1vw;
+        }
+
+        .word {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0.5vh 0.5vw;
+        }
+
+        .word:hover {
+            color: #FF6B00;
+            transform: translateY(-0.5vh);
+        }
+
+        /* Interpretations container responsive */
+        .interpretations-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 68vw;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.6s forwards;
+            margin-bottom: 5rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Interpretation card responsive */
+        .interpretation {
+            background: rgba(255, 255, 255, 0.02);
+            border: 0.1vw solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5vw;
+            padding: 3vh 2.5vw;
+            transition: all 0.3s ease;
+            opacity: 0.5;
+        }
+
+        .interpretation:hover {
+            opacity: 1;
+            transform: scale(1.02);
+            border-color: rgba(255, 107, 0, 0.3);
+            background: rgba(255, 107, 0, 0.05);
+        }
+
+        .interpretation-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5vw;
+            margin-bottom: 20px;
+        }
+
+        .interpretation-icon {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+        }
+
+        .interpretation-label {
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        .interpretation-text {
+            font-size: clamp(1rem, 1.6vw, 1.4rem);
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+
+        /* Tooltip responsive */
+        .tooltip {
+            position: absolute;
+            background: #FF6B00;
+            color: #0A2540;
+            padding: 1vh 1.5vw;
+            border-radius: 1vw;
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem);
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-3vh) translateX(-50%);
+            left: 50%;
+            top: -3vh;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .word:hover .tooltip {
+            opacity: 1;
+            transform: translateY(-4vh) translateX(-50%);
+        }
+
+        /* Annotations responsive */
+        .annotation {
+            font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+            margin-top: 1vh;
+        }
+
+        /* Media queries pour très grandes résolutions */
+        @media (min-width: 2560px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        }
+
+        /* Ajustements pour écrans 4:3 */
+        @media (max-aspect-ratio: 4/3) {
+            .interpretations-container {
+                max-width: 76vw;
+                gap: 20px;
+            }
+        }
+
+        /* Ajustement pour petits écrans (présentation sur laptop) */
+        @media (max-height: 800px) {
+            h1 {
+                margin-bottom: 30px;
+            }
+            .sentence-container {
+                padding: 20px 30px;
+                margin-bottom: 30px;
+            }
+            .interpretation {
+                padding: 2.5vh 2vw;
+            }
+        }
+
+        /* Mode portrait pour tablettes */
+        @media (max-aspect-ratio: 1/1) {
+            .interpretations-container {
+                grid-template-columns: 1fr;
+                max-width: 59vw;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Effet de flou en arrière-plan -->
+    <div class="blur-background">
+        <div class="blur-circle blur-1"></div>
+        <div class="blur-circle blur-2"></div>
+    </div>
+
+    <div class="slide-container">
+        <h1>L'Ambiguïté : Le <span class="highlight">Défi</span> de l'Ancien Monde</h1>
+
+        <!-- Phrase ambiguë -->
+        <div class="sentence-container">
+            <div class="sentence">
+                <span class="word" data-index="0">Le
+                    <span class="tooltip">Déterminant</span>
+                </span>
+                <span class="word" data-index="1">cours
+                    <span class="tooltip">Leçon ? Prix ?</span>
+                </span>
+                <span class="word" data-index="2">de
+                    <span class="tooltip">Préposition</span>
+                </span>
+                <span class="word" data-index="3">l'action
+                    <span class="tooltip">Acte ? Titre boursier ?</span>
+                </span>
+                <span class="word" data-index="4">Total
+                    <span class="tooltip">Complet ? Entreprise ?</span>
+                </span>
+                <span class="word" data-index="5">monte
+                    <span class="tooltip">Verbe monter</span>
+                </span>
+                <span class="word" data-index="6">après
+                    <span class="tooltip">Préposition temporelle</span>
+                </span>
+                <span class="word" data-index="7">l'annonce
+                    <span class="tooltip">Communication</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Deux interprétations possibles -->
+        <div class="interpretations-container">
+            <div class="interpretation">
+                <div class="interpretation-header">
+                    <span class="interpretation-icon">📚</span>
+                    <span class="interpretation-label">Interprétation 1</span>
+                </div>
+                <p class="interpretation-text">
+                    "La leçon sur l'action complète progresse après la communication"
+                </p>
+                <p class="annotation">
+                    → Un cours de formation devient plus difficile
+                </p>
+            </div>
+
+            <div class="interpretation">
+                <div class="interpretation-header">
+                    <span class="interpretation-icon">📈</span>
+                    <span class="interpretation-label">Interprétation 2</span>
+                </div>
+                <p class="interpretation-text">
+                    "Le prix de l'action Total augmente après l'annonce"
+                </p>
+                <p class="annotation">
+                    → Le titre boursier de l'entreprise Total s'apprécie
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animation des mots au survol
+        const words = document.querySelectorAll('.word');
+        
+        words.forEach((word, index) => {
+            word.addEventListener('mouseenter', function() {
+                // Ajouter un effet de pulsation
+                this.style.animation = 'pulse 0.5s ease-in-out';
+            });
+            
+            word.addEventListener('mouseleave', function() {
+                this.style.animation = '';
+            });
+        });
+
+        // Style pour l'animation de pulsation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Mise en évidence alternée des interprétations
+        const interpretations = document.querySelectorAll('.interpretation');
+        let currentInterpretation = 0;
+
+        setInterval(() => {
+            interpretations.forEach(interp => interp.style.opacity = '0.5');
+            interpretations[currentInterpretation].style.opacity = '1';
+            currentInterpretation = (currentInterpretation + 1) % interpretations.length;
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

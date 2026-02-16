@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R-C-I-F Complet en Action !</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animation de construction */
+        .construction-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .build-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #4ECDC4;
+            border-radius: 50%;
+            animation: buildUp 3s ease-out infinite;
+        }
+
+        @keyframes buildUp {
+            from {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 60px;
+            z-index: 10;
+        }
+
+        /* Titre */
+        .title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .build-icon {
+            font-size: 3rem;
+            margin-right: 20px;
+            vertical-align: middle;
+            animation: rotate 2s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Prompt parfait container */
+        .perfect-prompt {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border: 2px solid rgba(255, 217, 61, 0.3);
+            border-radius: 20px;
+            padding: 20px 40px;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleY(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        /* Sections du prompt */
+        .prompt-section {
+            margin-bottom: 10px;
+            text-align: left;
+            opacity: 0;
+            animation: slideInLeft 0.6s ease-out forwards;
+        }
+
+        .prompt-section:nth-child(1) { animation-delay: 0.8s; }
+        .prompt-section:nth-child(2) { animation-delay: 1s; }
+        .prompt-section:nth-child(3) { animation-delay: 1.2s; }
+        .prompt-section:nth-child(4) { animation-delay: 1.4s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .section-label {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .prompt-section:nth-child(1) .section-label {
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+        }
+
+        .prompt-section:nth-child(2) .section-label {
+            background: rgba(255, 217, 61, 0.2);
+            color: #FFD93D;
+        }
+
+        .prompt-section:nth-child(3) .section-label {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+        }
+
+        .prompt-section:nth-child(4) .section-label {
+            background: rgba(155, 89, 182, 0.2);
+            color: #9B59B6;
+        }
+
+        .section-content {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            padding-left: 20px;
+        }
+
+        /* Highlights dans le contenu */
+        .highlight-detail {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Résultat attendu */
+        .result-preview {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 10px 30px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-icon {
+            font-size: 2rem;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4ECDC4;
+        }
+
+        .result-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Message final */
+        .final-message {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            opacity: 0;
+            animation: bounceIn 0.8s ease-out 2.5s forwards;
+        }
+
+        @keyframes bounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .consultant-value {
+            color: #FFD93D;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        /* Badge "30 secondes" */
+        .time-badge {
+            position: absolute;
+            right: 40px;
+            background: #4ECDC4;
+            color: #0A2540;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            box-shadow: 0 10px 20px rgba(78, 205, 196, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .section-content { font-size: 1rem; }
+            .final-message { font-size: 1.5rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules de construction -->
+    <div class="construction-particles">
+        <div class="build-particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="build-particle" style="left: 20%; animation-delay: 0.5s;"></div>
+        <div class="build-particle" style="left: 30%; animation-delay: 1s;"></div>
+        <div class="build-particle" style="left: 40%; animation-delay: 1.5s;"></div>
+        <div class="build-particle" style="left: 50%; animation-delay: 2s;"></div>
+        <div class="build-particle" style="left: 60%; animation-delay: 2.5s;"></div>
+        <div class="build-particle" style="left: 70%; animation-delay: 3s;"></div>
+        <div class="build-particle" style="left: 80%; animation-delay: 3.5s;"></div>
+        <div class="build-particle" style="left: 90%; animation-delay: 4s;"></div>
+    </div>
+
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">
+            <span class="build-icon">🔨</span>
+            Maintenant, ASSEMBLONS tout !
+        </h1>
+
+        <!-- Prompt parfait -->
+        <div class="perfect-prompt">
+            <div class="time-badge">⏱️ 30 secondes</div>
+            
+            <!-- R = Rôle -->
+            <div class="prompt-section">
+                <div class="section-label">R = Rôle</div>
+                <div class="section-content">
+                    Tu es un <span class="highlight-detail">directeur marketing digital</span>, expert en <span class="highlight-detail">growth hacking pour SaaS B2B</span>,<br>
+                    avec <span class="highlight-detail">10 ans d'expérience</span> et un track record de <span class="highlight-detail">x10 croissance</span>.
+                </div>
+            </div>
+
+            <!-- C = Contexte -->
+            <div class="prompt-section">
+                <div class="section-label">C = Contexte</div>
+                <div class="section-content">
+                    Je suis CEO d'un <span class="highlight-detail">SaaS RH (5M€ ARR, 50 clients entreprise)</span>.<br>
+                    Croissance ralentie à <span class="highlight-detail">+10%/an vs +50% historique</span>.<br>
+                    Budget marketing : <span class="highlight-detail">500k€/an</span>. Équipe : <span class="highlight-detail">3 personnes</span>.<br>
+                    Objectif : <span class="highlight-detail">10M€ ARR dans 18 mois</span>.
+                </div>
+            </div>
+
+            <!-- I = Instruction -->
+            <div class="prompt-section">
+                <div class="section-label">I = Instruction</div>
+                <div class="section-content">
+                    <span class="highlight-detail">Diagnostique</span> nos freins à la croissance et <span class="highlight-detail">élabore</span><br>
+                    une stratégie de growth hacking pour <span class="highlight-detail">doubler notre ARR</span>.<br>
+                    Focus sur des actions à <span class="highlight-detail">ROI prouvé</span> et <span class="highlight-detail">réalisables</span><br>
+                    avec nos ressources actuelles.
+                </div>
+            </div>
+
+            <!-- F = Format -->
+            <div class="prompt-section">
+                <div class="section-label">F = Format</div>
+                <div class="section-content">
+                    Format :<br>
+                    1. <span class="highlight-detail">Diagnostic en 5 points clés</span> (avec data)<br>
+                    2. <span class="highlight-detail">Stratégie 3-6-12 mois</span><br>
+                    3. <span class="highlight-detail">Top 10 growth hacks</span> priorisés par impact/effort<br>
+                    4. <span class="highlight-detail">KPIs de suivi mensuels</span><br>
+                    5. <span class="highlight-detail">Budget réalloué optimal</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Résultat attendu -->
+        <div class="result-preview">
+            <div class="result-header">
+                <span class="result-icon">✨</span>
+                <h2 class="result-title">Résultat attendu</h2>
+            </div>
+            <p class="result-text">
+                Un plan d'action complet, chiffré, priorisé et immédiatement actionnable.<br>
+                Niveau consultant senior McKinsey, adapté à VOTRE contexte spécifique.
+            </p>
+        </div>
+
+        <!-- Message final -->
+        <div class="final-message">
+            VOILÀ ! En 30 secondes, vous avez<br>
+            un <span class="consultant-value">consultant senior</span> qui travaille pour vous ! 🚀
+        </div>
+    </div>
+
+    <script>
+        // Animation de construction progressive
+        const promptSections = document.querySelectorAll('.prompt-section');
+        let buildEffectInterval;
+
+        // Créer un effet de construction
+        function createBuildEffect(section) {
+            const rect = section.getBoundingClientRect();
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '3px';
+                particle.style.height = '3px';
+                particle.style.background = '#4ECDC4';
+                particle.style.borderRadius = '50%';
+                particle.style.left = Math.random() * rect.width + 'px';
+                particle.style.top = Math.random() * rect.height + 'px';
+                particle.style.pointerEvents = 'none';
+                
+                section.appendChild(particle);
+                
+                particle.animate([
+                    {
+                        transform: 'scale(0)',
+                        opacity: 0
+                    },
+                    {
+                        transform: 'scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: 'scale(0)',
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1000,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // Animer la construction de chaque section
+        promptSections.forEach((section, index) => {
+            setTimeout(() => {
+                createBuildEffect(section);
+            }, 800 + (index * 200));
+        });
+
+        // Effet de brillance sur le prompt parfait
+        const perfectPrompt = document.querySelector('.perfect-prompt');
+        setInterval(() => {
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            perfectPrompt.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 3000,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 4000);
+
+        // Animation du badge temps
+        const timeBadge = document.querySelector('.time-badge');
+        setInterval(() => {
+            timeBadge.style.transform = 'scale(1.1) rotate(5deg)';
+            setTimeout(() => {
+                timeBadge.style.transform = 'scale(1) rotate(0deg)';
+            }, 500);
+        }, 2000);
+
+        // Highlights au survol
+        const highlights = document.querySelectorAll('.highlight-detail');
+        highlights.forEach(highlight => {
+            highlight.addEventListener('mouseenter', () => {
+                highlight.style.background = 'rgba(255, 217, 61, 0.3)';
+                highlight.style.transform = 'scale(1.05)';
+                highlight.style.cursor = 'pointer';
+            });
+            
+            highlight.addEventListener('mouseleave', () => {
+                highlight.style.background = 'rgba(255, 255, 255, 0.1)';
+                highlight.style.transform = 'scale(1)';
+            });
+        });
+
+        // Animation finale
+        const finalMessage = document.querySelector('.final-message');
+        setTimeout(() => {
+            // Créer une explosion de particules
+            const centerX = window.innerWidth / 2;
+            const centerY = finalMessage.getBoundingClientRect().top + 50;
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '5px';
+                particle.style.height = '5px';
+                particle.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6'][Math.floor(Math.random() * 4)];
+                particle.style.borderRadius = '50%';
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                particle.style.pointerEvents = 'none';
+                
+                document.body.appendChild(particle);
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = 100 + Math.random() * 100;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(-50%, -50%) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity - 50}%, ${Math.sin(angle) * velocity - 50}%) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1500,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

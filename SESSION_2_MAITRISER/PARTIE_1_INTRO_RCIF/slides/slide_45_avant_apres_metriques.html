@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact R-C-I-F : Les Chiffres</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+            text-align: center;
+        }
+
+        /* Titre */
+        .title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .title-highlight {
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Métriques container */
+        .metrics-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        /* Carte métrique */
+        .metric-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:nth-child(1) {
+            animation-delay: 0.2s;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .metric-card:nth-child(2) {
+            animation-delay: 0.4s;
+            border: 2px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .metric-card:nth-child(3) {
+            animation-delay: 0.6s;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .metric-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Valeur métrique */
+        .metric-value {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .metric-card:nth-child(1) .metric-value { color: #4ECDC4; }
+        .metric-card:nth-child(2) .metric-value { color: #FFD93D; }
+        .metric-card:nth-child(3) .metric-value { color: #FF6B00; }
+
+        /* Animation compteur */
+        .counter {
+            display: inline-block;
+        }
+
+        /* Label métrique */
+        .metric-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Comparaison avant/après */
+        .comparison {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .before {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .arrow {
+            color: #4ECDC4;
+            font-size: 1.5rem;
+        }
+
+        /* Graphiques animés */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 1s forwards;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #FFD93D;
+        }
+
+        /* Barres de progression */
+        .progress-bars {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 150px;
+            gap: 30px;
+        }
+
+        .progress-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-bar {
+            width: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .progress-fill {
+            width: 100%;
+            background: linear-gradient(to top, #4ECDC4, #44E3D3);
+            border-radius: 10px;
+            transition: height 1.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateY(-20px); }
+            100% { transform: translateY(200px); }
+        }
+
+        .progress-label {
+            font-size: 0.9rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .progress-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #4ECDC4;
+        }
+
+        /* Citation utilisateur */
+        .user-quote {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            font-size: 1.5rem;
+            font-style: italic;
+            line-height: 1.6;
+            position: relative;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .quote-mark {
+            font-size: 3rem;
+            color: #FFD93D;
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            opacity: 0.3;
+        }
+
+        /* Particules de succès */
+        .success-particle {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .metrics-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .progress-bars {
+                height: 150px;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">
+            Nos participants qui maîtrisent <span class="title-highlight">R-C-I-F</span> :
+        </h1>
+
+        <!-- Métriques principales -->
+        <div class="metrics-container">
+            <!-- Temps gagné -->
+            <div class="metric-card">
+                <div class="metric-value">
+                    <span class="counter" data-target="85">0</span>%
+                </div>
+                <div class="metric-label">Temps gagné</div>
+                <div class="comparison">
+                    <span class="before">10 min/prompt</span>
+                    <span class="arrow">→</span>
+                    <span class="after">1.5 min</span>
+                </div>
+            </div>
+
+            <!-- Pertinence -->
+            <div class="metric-card">
+                <div class="metric-value">
+                    <span class="counter" data-target="3">0</span>x
+                </div>
+                <div class="metric-label">Plus pertinent</div>
+                <div class="comparison">
+                    <span class="before">30% utile</span>
+                    <span class="arrow">→</span>
+                    <span class="after">90% utile</span>
+                </div>
+            </div>
+
+            <!-- Frustration -->
+            <div class="metric-card">
+                <div class="metric-value">
+                    <span class="counter" data-target="0">73</span>
+                </div>
+                <div class="metric-label">Frustration</div>
+                <div class="comparison">
+                    <span class="before">73% frustrés</span>
+                    <span class="arrow">→</span>
+                    <span class="after">0% frustrés</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique de progression -->
+        <div class="chart-container">
+            <h2 class="chart-title">Impact immédiat sur la qualité des réponses</h2>
+            <div class="progress-bars">
+                <div class="progress-item">
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-height="20"></div>
+                    </div>
+                    <div class="progress-label">
+                        Sans R-C-I-F
+                        <div class="progress-value">20%</div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-height="95"></div>
+                    </div>
+                    <div class="progress-label">
+                        Avec R-C-I-F
+                        <div class="progress-value">95%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Citation utilisateur -->
+        <div class="user-quote">
+            <span class="quote-mark">"</span>
+            Demain matin, vous ouvrez ChatGPT et en 30 secondes,<br>
+            vous avez EXACTEMENT ce dont vous avez besoin.<br>
+            <strong>Plus de frustration. Juste de la VALEUR.</strong>
+        </div>
+    </div>
+
+    <script>
+        // Animation des compteurs
+        function animateCounter(counter) {
+            const target = parseInt(counter.dataset.target);
+            const start = parseInt(counter.textContent);
+            const duration = 2000;
+            const increment = (target - start) / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= target) || (increment < 0 && current <= target)) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                counter.textContent = Math.round(current);
+            }, 16);
+        }
+
+        // Démarrer les compteurs quand visibles
+        const counters = document.querySelectorAll('.counter');
+        setTimeout(() => {
+            counters.forEach(counter => animateCounter(counter));
+        }, 1000);
+
+        // Animation des barres de progression
+        setTimeout(() => {
+            const progressFills = document.querySelectorAll('.progress-fill');
+            progressFills.forEach(fill => {
+                const height = fill.dataset.height;
+                fill.style.height = height + '%';
+            });
+        }, 1500);
+
+        // Particules de succès
+        function createSuccessParticle() {
+            const particles = ['✨', '⭐', '🌟', '💫', '🎯', '🚀'];
+            const particle = document.createElement('div');
+            particle.className = 'success-particle';
+            particle.textContent = particles[Math.floor(Math.random() * particles.length)];
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = window.innerHeight + 'px';
+            
+            document.body.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translateY(0) rotate(0deg)',
+                    opacity: 1
+                },
+                {
+                    transform: `translateY(-${window.innerHeight + 100}px) rotate(${Math.random() * 720 - 360}deg)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 5000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Générer des particules continuellement
+        setInterval(createSuccessParticle, 500);
+
+        // Animation des cartes métriques
+        const metricCards = document.querySelectorAll('.metric-card');
+        metricCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const value = card.querySelector('.metric-value');
+                value.style.transform = 'scale(1.1)';
+                value.style.textShadow = '0 0 20px currentColor';
+                
+                // Créer des étincelles
+                for (let i = 0; i < 10; i++) {
+                    createSparkle(card);
+                }
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                const value = card.querySelector('.metric-value');
+                value.style.transform = 'scale(1)';
+                value.style.textShadow = 'none';
+            });
+        });
+
+        function createSparkle(element) {
+            const sparkle = document.createElement('div');
+            sparkle.style.position = 'absolute';
+            sparkle.style.width = '4px';
+            sparkle.style.height = '4px';
+            sparkle.style.background = '#4ECDC4';
+            sparkle.style.borderRadius = '50%';
+            sparkle.style.pointerEvents = 'none';
+            
+            const rect = element.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            
+            element.appendChild(sparkle);
+            
+            sparkle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => sparkle.remove();
+        }
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

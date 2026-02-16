@@ -1,0 +1,253 @@
+/* 
+   TEMPLATE CSS POUR FORMAT PRÉSENTATION 16:9
+   ==========================================
+   Optimisé pour affichage plein écran
+   Responsive avec unités vw/vh
+*/
+
+/* Reset et base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body - Format présentation plein écran */
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0A2540;
+    color: #FFFFFF;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden; /* Pas de scrollbars */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Container principal de slide */
+.slide-container {
+    width: 95vw;
+    height: 90vh;
+    max-width: 1800px;
+    /* padding: 3vh 4vw; */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+}
+
+/* Header de slide */
+.slide-header {
+    text-align: center;
+    /* margin-bottom: 3vh; */
+}
+
+/* Titres responsifs */
+h1 {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1.5vh;
+}
+
+h2 {
+    font-size: clamp(1.8rem, 3.5vw, 3.5rem);
+    font-weight: 600;
+    margin-bottom: 1.5vh;
+}
+
+h3 {
+    font-size: clamp(1.3rem, 2.5vw, 2.5rem);
+    font-weight: 600;
+    margin-bottom: 1vh;
+}
+
+/* Sous-titres et annotations */
+.subtitle {
+    font-size: clamp(1rem, 2vw, 1.8rem);
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 2vh;
+}
+
+.annotation {
+    font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+    color: rgba(255, 255, 255, 0.7);
+    font-style: italic;
+}
+
+/* Contenu principal - Layout flexible */
+.slide-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    overflow-y: auto;
+}
+
+/* Grilles responsives pour contenus multiples */
+.content-grid {
+    display: grid;
+    gap: 3vw;
+    width: 100%;
+    height: 100%;
+}
+
+/* Variantes de grilles */
+.grid-2-cols {
+    grid-template-columns: 1fr 1fr;
+}
+
+.grid-3-cols {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-4-cols {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+/* Auto-fit pour responsivité */
+.grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(20vw, 1fr));
+}
+
+/* Cartes et boîtes de contenu */
+.content-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5vh;
+    padding: 2.5vh 2vw;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+.content-card:hover {
+    transform: translateY(-0.5vh);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Textes responsifs */
+p {
+    font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+    line-height: 1.6;
+    margin-bottom: 1.5vh;
+}
+
+/* Listes */
+ul, ol {
+    font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+    line-height: 1.8;
+    padding-left: 2vw;
+}
+
+li {
+    margin-bottom: 0.8vh;
+}
+
+/* Éléments visuels */
+.icon-large {
+    font-size: clamp(3rem, 6vw, 6rem);
+    margin-bottom: 1.5vh;
+}
+
+.icon-medium {
+    font-size: clamp(2rem, 4vw, 4rem);
+    margin-bottom: 1vh;
+}
+
+/* Messages importants */
+.key-message {
+    background: rgba(255, 107, 0, 0.1);
+    border-left: 0.5vw solid #FF6B00;
+    padding: 2vh 3vw;
+    margin: 2vh 0;
+    border-radius: 0 1vh 1vh 0;
+    font-size: clamp(1rem, 2vw, 1.6rem);
+}
+
+/* Animations de base */
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-5vw);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(5vw);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(3vh);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Utilitaires */
+.highlight {
+    color: #FF6B00;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Media queries pour très grandes résolutions */
+@media (min-width: 2560px) {
+    .slide-container {
+        max-width: 2400px;
+    }
+}
+
+/* Ajustements pour écrans 4:3 */
+@media (max-aspect-ratio: 4/3) {
+    .slide-container {
+        width: 90vw;
+        height: 85vh;
+    }
+}
+
+/* Mode impression/export */
+@media print {
+    body {
+        width: 1920px;
+        height: 1080px;
+    }
+    
+    .slide-container {
+        width: 1824px;
+        height: 972px;
+        padding: 54px 96px;
+    }
+}

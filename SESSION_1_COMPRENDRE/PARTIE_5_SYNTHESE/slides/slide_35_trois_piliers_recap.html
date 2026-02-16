@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les 3 Piliers à Retenir</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Fond avec effet de convergence */
+        .convergence-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .convergence-line {
+            position: absolute;
+            width: 2px;
+            height: 100vh;
+            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.1), transparent);
+            top: -100vh;
+            animation: convergeLine 10s linear infinite;
+        }
+
+        @keyframes convergeLine {
+            to {
+                top: 100vh;
+            }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1300px;
+            width: 100%;
+            padding: 0 60px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Titre principal */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Container des 3 piliers */
+        .pillars-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        /* Pilier individuel */
+        .pillar {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: riseUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .pillar:nth-child(1) { 
+            animation-delay: 0.5s;
+            border-color: rgba(78, 205, 196, 0.3);
+        }
+        .pillar:nth-child(2) { 
+            animation-delay: 0.7s;
+            border-color: rgba(255, 217, 61, 0.3);
+        }
+        .pillar:nth-child(3) { 
+            animation-delay: 0.9s;
+            border-color: rgba(255, 107, 0, 0.3);
+        }
+
+        @keyframes riseUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pillar:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Numéro du pilier */
+        .pillar-number {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0A2540;
+            box-shadow: 0 5px 20px rgba(255, 107, 0, 0.5);
+        }
+
+        /* Icône du pilier */
+        .pillar-icon {
+            font-size: 4rem;
+            margin-bottom: 25px;
+            opacity: 0;
+            animation: scaleIn 0.5s ease-out forwards;
+        }
+
+        .pillar:nth-child(1) .pillar-icon { 
+            animation-delay: 0.8s;
+            color: #4ECDC4;
+        }
+        .pillar:nth-child(2) .pillar-icon { 
+            animation-delay: 1s;
+            color: #FFD93D;
+        }
+        .pillar:nth-child(3) .pillar-icon { 
+            animation-delay: 1.2s;
+            color: #FF6B00;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Titre du pilier */
+        .pillar-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* Description du pilier */
+        .pillar-desc {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 25px;
+        }
+
+        /* Point clé */
+        .pillar-key {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .pillar:nth-child(1) .pillar-key { color: #4ECDC4; }
+        .pillar:nth-child(2) .pillar-key { color: #FFD93D; }
+        .pillar:nth-child(3) .pillar-key { color: #FF6B00; }
+
+        /* Message de conclusion */
+        .conclusion-message {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 30px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.5s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Effet de brillance */
+        .shine {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shine 3s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            to { left: 100%; }
+        }
+
+        /* Particules flottantes */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .pillars-container {
+                grid-template-columns: 1fr;
+                gap: 60px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .pillar { padding: 30px; }
+            .pillar-title { font-size: 1.5rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Fond de convergence -->
+    <div class="convergence-bg">
+        <div class="convergence-line" style="left: 20%; animation-delay: 0s;"></div>
+        <div class="convergence-line" style="left: 40%; animation-delay: 2s;"></div>
+        <div class="convergence-line" style="left: 60%; animation-delay: 4s;"></div>
+        <div class="convergence-line" style="left: 80%; animation-delay: 6s;"></div>
+    </div>
+
+    <div class="main-container">
+        <!-- Titre -->
+        <h1>Les <span class="highlight">3 concepts</span> à retenir</h1>
+        <p class="subtitle">45 minutes résumées en 3 piliers essentiels</p>
+
+        <!-- Les 3 piliers -->
+        <div class="pillars-container">
+            <!-- Pilier 1 : Attention -->
+            <div class="pillar">
+                <div class="pillar-number">1</div>
+                <div class="pillar-icon">🔍</div>
+                <h2 class="pillar-title">L'Attention</h2>
+                <p class="pillar-desc">
+                    L'IA ne "comprend" pas.<br>
+                    Elle analyse avec 96 projecteurs<br>
+                    qui éclairent chaque angle.
+                </p>
+                <div class="pillar-key">
+                    💡 Pas de magie, des maths
+                </div>
+            </div>
+
+            <!-- Pilier 2 : Température -->
+            <div class="pillar">
+                <div class="pillar-number">2</div>
+                <div class="pillar-icon">🎛️</div>
+                <h2 class="pillar-title">La Température</h2>
+                <p class="pillar-desc">
+                    Vous contrôlez la créativité.<br>
+                    Bas = Précis (Finance)<br>
+                    Haut = Créatif (Innovation)
+                </p>
+                <div class="pillar-key">
+                    🌡️ C'est VOTRE thermostat
+                </div>
+            </div>
+
+            <!-- Pilier 3 : ROI -->
+            <div class="pillar">
+                <div class="pillar-number">3</div>
+                <div class="pillar-icon">📈</div>
+                <h2 class="pillar-title">Le ROI</h2>
+                <p class="pillar-desc">
+                    Faible effort, fort impact.<br>
+                    1.3M€ de valeur prouvée.<br>
+                    Sans code, juste des prompts.
+                </p>
+                <div class="pillar-key">
+                    🎯 Le Saint Graal du business
+                </div>
+            </div>
+        </div>
+
+        <!-- Message de conclusion -->
+        <div class="conclusion-message">
+            <div class="shine"></div>
+            <p>Maintenant, vous savez COMMENT ça marche et POURQUOI ça vaut le coup.</p>
+        </div>
+    </div>
+
+    <script>
+        // Créer des particules flottantes
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = Math.random() * window.innerHeight + 'px';
+            
+            const duration = 5000 + Math.random() * 5000;
+            const xMove = (Math.random() - 0.5) * 200;
+            const yMove = -100 - Math.random() * 100;
+            
+            document.body.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 0
+                },
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1,
+                    offset: 0.1
+                },
+                {
+                    transform: `translate(${xMove}px, ${yMove}px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: duration,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Générer des particules périodiquement
+        setInterval(createParticle, 300);
+
+        // Animation des piliers au survol
+        const pillars = document.querySelectorAll('.pillar');
+        pillars.forEach((pillar, index) => {
+            pillar.addEventListener('mouseenter', () => {
+                // Créer un effet d'explosion de particules
+                for (let i = 0; i < 10; i++) {
+                    createPillarParticle(pillar, index);
+                }
+            });
+        });
+
+        function createPillarParticle(pillar, index) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '3px';
+            particle.style.height = '3px';
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            // Couleur selon le pilier
+            const colors = ['#4ECDC4', '#FFD93D', '#FF6B00'];
+            particle.style.background = colors[index];
+            
+            const rect = pillar.getBoundingClientRect();
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            particle.style.left = centerX + 'px';
+            particle.style.top = centerY + 'px';
+            
+            pillar.appendChild(particle);
+            
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 50 + Math.random() * 100;
+            
+            particle.animate([
+                {
+                    transform: 'translate(-50%, -50%) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${Math.cos(angle) * distance - 50}%, ${Math.sin(angle) * distance - 50}%) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Effet de pulsation sur les numéros
+        const numbers = document.querySelectorAll('.pillar-number');
+        setInterval(() => {
+            numbers.forEach((num, index) => {
+                setTimeout(() => {
+                    num.style.transform = 'translateX(-50%) scale(1.1)';
+                    setTimeout(() => {
+                        num.style.transform = 'translateX(-50%) scale(1)';
+                    }, 300);
+                }, index * 200);
+            });
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

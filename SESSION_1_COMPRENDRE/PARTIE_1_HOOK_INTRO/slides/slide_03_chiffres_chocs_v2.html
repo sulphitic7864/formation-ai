@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'IA est déjà partout - Chiffres clés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Grille de fond animée */
+        .grid-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 107, 0, 0.03) 0.1vw, transparent 0.1vw),
+                linear-gradient(90deg, rgba(255, 107, 0, 0.03) 0.1vw, transparent 0.1vw);
+            background-size: 5vw 5vw;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            from { transform: translate(0, 0); }
+            to { transform: translate(5vw, 5vw); }
+        }
+
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Titre responsive */
+        h1 {
+            font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 35px;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .highlight {
+            color: #FF6B00;
+            position: relative;
+        }
+
+        /* Grille de statistiques - Layout horizontal optimisé */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        /* Carte de statistique responsive */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 0.1vw solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5vw;
+            padding: 2.5vh 1.5vw;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 16vh;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.2s; }
+        .stat-card:nth-child(2) { animation-delay: 0.4s; }
+        .stat-card:nth-child(3) { animation-delay: 0.6s; }
+        .stat-card:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-0.5vh);
+            border-color: rgba(255, 107, 0, 0.3);
+        }
+
+        /* Icône de la carte responsive */
+        .stat-icon {
+            width: clamp(3rem, 5vw, 5rem);
+            height: clamp(3rem, 5vw, 5rem);
+            background: linear-gradient(135deg, #FF6B00, #FF8533);
+            border-radius: 1.2vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5vh;
+            font-size: clamp(1.8rem, 3vw, 3rem);
+            font-weight: 700;
+            color: #FF6B00;
+        }
+
+        /* Nombre principal responsive */
+        .stat-number {
+            font-size: clamp(2.5rem, 4.5vw, 4rem);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 1vh;
+            background: linear-gradient(90deg, #FFFFFF 0%, #FF6B00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+            text-align: center;
+        }
+
+        /* Animation du compteur */
+        .counting {
+            animation: countUp 2s ease-out forwards;
+        }
+
+        @keyframes countUp {
+            from { opacity: 0.3; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Description responsive */
+        .stat-description {
+            font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+            margin-bottom: 1vh;
+            text-align: center;
+        }
+
+        /* Source responsive */
+        .stat-source {
+            font-size: clamp(0.7rem, 1.1vw, 0.9rem);
+            color: rgba(255, 255, 255, 0.4);
+            font-style: italic;
+            text-align: center;
+        }
+
+        /* Message d'urgence responsive */
+        .urgency-message {
+            text-align: center;
+            padding: 2.5vh 3vw;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(255, 107, 0, 0.05));
+            border-radius: 2vw;
+            border: 0.2vw solid rgba(255, 107, 0, 0.2);
+            opacity: 0;
+            animation: pulseIn 1s ease-out 1.2s forwards;
+            max-width: 68vw;
+            margin: 10em auto;
+        }
+
+        @keyframes pulseIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .urgency-text {
+            font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        /* Particules retirées pour un style plus professionnel */
+
+        /* Media queries pour très grandes résolutions */
+        @media (min-width: 2560px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        }
+
+        /* Ajustements pour écrans 4:3 */
+        @media (max-aspect-ratio: 4/3) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(2, 1fr);
+                gap: 1.5vw;
+            }
+            .stat-card {
+                min-height: 14vh;
+            }
+        }
+
+        /* Ajustement pour petits écrans (présentation sur laptop) */
+        @media (max-height: 800px) {
+            h1 {
+                margin-bottom: 30px;
+            }
+            .stats-grid {
+                gap: 1.5vw;
+            }
+            .stat-card {
+                padding: 2vh 1vw;
+                min-height: 14vh;
+            }
+            .stat-number {
+                font-size: clamp(2rem, 3.5vw, 3rem);
+            }
+        }
+
+        /* Mode tablette portrait */
+        @media (max-width: 1024px) and (orientation: portrait) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(2, 1fr);
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Grille de fond -->
+    <div class="grid-background"></div>
+
+    <!-- Particules retirées pour plus de professionnalisme -->
+
+    <div class="slide-container">
+        <!-- Titre -->
+        <h1>L'IA générative : <span class="highlight">Déploiement massif en cours</span></h1>
+
+        <!-- Grille de statistiques -->
+        <div class="stats-grid">
+            <!-- Utilisateurs ChatGPT -->
+            <div class="stat-card">
+                <div class="stat-icon">📱</div>
+                <div class="stat-number counting" data-target="800">800M</div>
+                <div class="stat-description">d'utilisateurs ChatGPT actifs/semaine</div>
+                <div class="stat-source">Source: OpenAI, Mars 2025</div>
+            </div>
+
+            <!-- Fortune 500 -->
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <div class="stat-number counting" data-target="71">71%</div>
+                <div class="stat-description">des entreprises utilisent l'IA générative régulièrement</div>
+                <div class="stat-source">Source: McKinsey, 2024</div>
+            </div>
+
+            <!-- Impact économique -->
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number counting" data-target="7">7T$</div>
+                <div class="stat-description">d'augmentation du PIB mondial sur 10 ans</div>
+                <div class="stat-source">Source: Goldman Sachs, 2024</div>
+            </div>
+
+            <!-- Difficulté ROI -->
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-number counting" data-target="4">4%</div>
+                <div class="stat-description">seulement créent une valeur substantielle</div>
+                <div class="stat-source">Source: BCG, 2024</div>
+            </div>
+        </div>
+
+        <!-- Message d'urgence -->
+        <div class="urgency-message">
+            <div class="urgency-text">
+                L'enjeu : Maîtriser ces outils pour rester compétitif
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animation des compteurs
+        const counters = document.querySelectorAll('.counting');
+        
+        const animateCount = (counter) => {
+            const target = counter.getAttribute('data-target');
+            const text = counter.textContent;
+            const suffix = text.replace(/[0-9]/g, '');
+            const targetNum = parseInt(target);
+            const duration = 2000;
+            const increment = targetNum / (duration / 16);
+            let current = 0;
+            
+            const updateCount = () => {
+                current += increment;
+                if (current < targetNum) {
+                    counter.textContent = Math.floor(current) + suffix;
+                    requestAnimationFrame(updateCount);
+                } else {
+                    counter.textContent = targetNum + suffix;
+                }
+            };
+            
+            // Déclencher l'animation quand l'élément est visible
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        updateCount();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+            
+            observer.observe(counter);
+        };
+        
+        counters.forEach(counter => {
+            animateCount(counter);
+        });
+
+        // Animation de pulsation sur le message d'urgence
+        const urgencyMessage = document.querySelector('.urgency-message');
+        setInterval(() => {
+            urgencyMessage.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                urgencyMessage.style.transform = 'scale(1)';
+            }, 300);
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

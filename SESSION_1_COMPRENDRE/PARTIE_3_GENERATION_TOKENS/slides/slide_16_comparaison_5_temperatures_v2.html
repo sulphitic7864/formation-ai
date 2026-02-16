@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Même Prompt, 5 Températures, 5 Personnalités</title>
+    <link rel="stylesheet" href="../../presentation_template.css">
+    <style>
+        /* Styles spécifiques à cette slide */
+        
+        /* Prompt original */
+        .original-prompt {
+            max-width: 59vw;
+            margin: 0 auto 3vh;
+            padding: 2vh 3vw;
+            background: rgba(255, 107, 0, 0.05);
+            border: 2px solid rgba(255, 107, 0, 0.2);
+            border-radius: 1.5vh;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        .prompt-label {
+            font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+            color: #FF6B00;
+            margin-bottom: 0.5vh;
+            font-weight: 600;
+        }
+
+        .prompt-text {
+            font-size: clamp(1.2rem, 2.2vw, 2rem);
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        /* Container des résultats */
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Carte de résultat */
+        .result-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5vh;
+            padding: 2vh 1.5vw;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:nth-child(1) { animation-delay: 0.5s; }
+        .result-card:nth-child(2) { animation-delay: 0.6s; }
+        .result-card:nth-child(3) { animation-delay: 0.7s; }
+        .result-card:nth-child(4) { animation-delay: 0.8s; }
+        .result-card:nth-child(5) { animation-delay: 0.9s; }
+
+        .result-card:hover {
+            transform: translateY(-0.5vh);
+            box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.3);
+        }
+
+        /* Indicateur de température */
+        .temperature-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5vh;
+        }
+
+        .temp-value {
+            font-size: clamp(2rem, 3vw, 3rem);
+            font-weight: 800;
+        }
+
+        .temp-icon {
+            font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+        }
+
+        /* Couleurs selon température */
+        .temp-0-1 { 
+            border-color: rgba(78, 205, 196, 0.3);
+            background: rgba(78, 205, 196, 0.02);
+        }
+        .temp-0-1 .temp-value { color: #4ECDC4; }
+
+        .temp-0-3 {
+            border-color: rgba(100, 200, 180, 0.3);
+            background: rgba(100, 200, 180, 0.02);
+        }
+        .temp-0-3 .temp-value { color: #64C8B4; }
+
+        .temp-0-5 {
+            border-color: rgba(255, 217, 61, 0.3);
+            background: rgba(255, 217, 61, 0.02);
+        }
+        .temp-0-5 .temp-value { color: #FFD93D; }
+
+        .temp-0-7 {
+            border-color: rgba(255, 150, 50, 0.3);
+            background: rgba(255, 150, 50, 0.02);
+        }
+        .temp-0-7 .temp-value { color: #FF9632; }
+
+        .temp-0-9 {
+            border-color: rgba(255, 107, 0, 0.3);
+            background: rgba(255, 107, 0, 0.02);
+        }
+        .temp-0-9 .temp-value { color: #FF6B00; }
+
+        /* Résultat généré */
+        .generated-result {
+            font-size: clamp(1rem, 1.4vw, 1.4rem);
+            line-height: 1.5;
+            margin-bottom: 1.5vh;
+            padding: 1.5vh 1vw;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 0.8vh;
+            min-height: 8vh;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            text-align: center;
+            justify-content: center;
+        }
+
+        /* Caractéristiques */
+        .characteristics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5vw;
+            margin-top: 1vh;
+            justify-content: center;
+        }
+
+        .trait {
+            padding: 0.3vh 1vw;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 1vh;
+            font-size: clamp(0.7rem, 1vw, 1rem);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Barre de personnalité */
+        .personality-bar {
+            margin-top: 1.5vh;
+            height: 0.8vh;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.4vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .personality-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #FF6B00);
+            border-radius: 0.4vh;
+            transition: width 1s ease-out;
+            width: 0;
+        }
+
+        /* Message de conclusion */
+        .conclusion {
+            max-width: 59vw;
+            margin: 3vh auto 0;
+            padding: 2vh 3vw;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 1.5vh;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.5s forwards;
+        }
+
+        .conclusion-text {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 600;
+            color: #FF6B00;
+        }
+
+        /* Responsive pour écrans plus petits */
+        @media (max-width: 1200px) {
+            .results-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Header -->
+        <div class="slide-header">
+            <h1>1 Prompt, <span class="highlight">5 Températures</span>, 5 Personnalités</h1>
+        </div>
+
+        <!-- Prompt original -->
+        <div class="original-prompt">
+            <div class="prompt-label">📝 LE MÊME PROMPT POUR TOUS</div>
+            <div class="prompt-text">"Écris l'objet d'un email pour annoncer les résultats Q4"</div>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="slide-content">
+            <div style="width: 100%;">
+                <!-- Résultats -->
+                <div class="results-container">
+                    <!-- Température 0.1 -->
+                    <div class="result-card temp-0-1">
+                        <div class="temperature-indicator">
+                            <div class="temp-value">0.1</div>
+                            <div class="temp-icon">❄️</div>
+                        </div>
+                        <div class="generated-result">
+                            "Résultats Q4 2024 - Communication officielle"
+                        </div>
+                        <div class="characteristics">
+                            <span class="trait">Froid</span>
+                            <span class="trait">Corporate</span>
+                            <span class="trait">Prévisible</span>
+                        </div>
+                        <div class="personality-bar">
+                            <div class="personality-fill" style="width: 10%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Température 0.3 -->
+                    <div class="result-card temp-0-3">
+                        <div class="temperature-indicator">
+                            <div class="temp-value">0.3</div>
+                            <div class="temp-icon">🌡️</div>
+                        </div>
+                        <div class="generated-result">
+                            "Excellents résultats Q4 2024"
+                        </div>
+                        <div class="characteristics">
+                            <span class="trait">Professionnel</span>
+                            <span class="trait">Positif</span>
+                            <span class="trait">Classique</span>
+                        </div>
+                        <div class="personality-bar">
+                            <div class="personality-fill" style="width: 30%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Température 0.5 -->
+                    <div class="result-card temp-0-5">
+                        <div class="temperature-indicator">
+                            <div class="temp-value">0.5</div>
+                            <div class="temp-icon">⚖️</div>
+                        </div>
+                        <div class="generated-result">
+                            "Q4 2024 : Une performance remarquable"
+                        </div>
+                        <div class="characteristics">
+                            <span class="trait">Équilibré</span>
+                            <span class="trait">Engageant</span>
+                            <span class="trait">Descriptif</span>
+                        </div>
+                        <div class="personality-bar">
+                            <div class="personality-fill" style="width: 50%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Température 0.7 -->
+                    <div class="result-card temp-0-7">
+                        <div class="temperature-indicator">
+                            <div class="temp-value">0.7</div>
+                            <div class="temp-icon">🔥</div>
+                        </div>
+                        <div class="generated-result">
+                            "🚀 Q4 exceptionnel : Tous les records battus !"
+                        </div>
+                        <div class="characteristics">
+                            <span class="trait">Créatif</span>
+                            <span class="trait">Enthousiaste</span>
+                            <span class="trait">Mémorable</span>
+                        </div>
+                        <div class="personality-bar">
+                            <div class="personality-fill" style="width: 70%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Température 0.9 -->
+                    <div class="result-card temp-0-9">
+                        <div class="temperature-indicator">
+                            <div class="temp-value">0.9</div>
+                            <div class="temp-icon">🌋</div>
+                        </div>
+                        <div class="generated-result">
+                            "🔥 Q4 légendaire : On a cassé la baraque !"
+                        </div>
+                        <div class="characteristics">
+                            <span class="trait">Audacieux</span>
+                            <span class="trait">Informel</span>
+                            <span class="trait">Unique</span>
+                        </div>
+                        <div class="personality-bar">
+                            <div class="personality-fill" style="width: 90%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conclusion -->
+                <div class="conclusion">
+                    <p class="conclusion-text">
+                        Le MÊME cerveau IA... 5 personnalités différentes !<br>
+                        <span class="highlight">Vous contrôlez le thermostat 🎛️</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animer les barres de personnalité
+        setTimeout(() => {
+            const bars = document.querySelectorAll('.personality-fill');
+            bars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.width = bar.style.width;
+                }, index * 200);
+            });
+        }, 1000);
+
+        // Effet de surbrillance au survol
+        const cards = document.querySelectorAll('.result-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                cards.forEach(c => {
+                    if (c !== card) {
+                        c.style.opacity = '0.5';
+                    }
+                });
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                cards.forEach(c => {
+                    c.style.opacity = '1';
+                });
+            });
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

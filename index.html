@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formation IA Générative - Prime Analytics × Alteryx</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0A2540 0%, #1a3556 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Titre principal */
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #FFFFFF 0%, #FF6B00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 60px;
+            font-weight: 300;
+        }
+
+        /* Container des sessions */
+        .sessions-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Carte de session */
+        .session-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .session-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 107, 0, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .session-card:hover::before {
+            opacity: 1;
+        }
+
+        .session-number {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #FF6B00;
+            margin-bottom: 20px;
+            line-height: 1;
+        }
+
+        .session-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .session-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+        }
+
+        .session-duration {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 107, 0, 0.2);
+            border: 1px solid #FF6B00;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .session-topics {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .session-topics h4 {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .topic-list {
+            list-style: none;
+        }
+
+        .topic-list li {
+            padding: 5px 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+        }
+
+        .topic-list li::before {
+            content: '→ ';
+            color: #FF6B00;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        .trainer-info {
+            margin-top: 10px;
+            color: #FF6B00;
+            font-weight: 500;
+        }
+
+        /* Instructions */
+        .instructions {
+            background: rgba(255, 107, 0, 0.1);
+            border: 1px solid rgba(255, 107, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 40px;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .instructions h3 {
+            color: #FF6B00;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .instructions li {
+            padding: 5px 0;
+        }
+
+        .instructions li::before {
+            content: '✓ ';
+            color: #FF6B00;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sessions-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .session-card {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Formation IA Générative</h1>
+        <p class="subtitle">Maîtriser l'IA pour transformer votre business</p>
+
+        <div class="instructions">
+            <h3>Navigation & Raccourcis</h3>
+            <ul>
+                <li>Utilisez les flèches ← → ou la barre d'espace pour naviguer</li>
+                <li>Appuyez sur F pour le mode plein écran</li>
+                <li>Cliquez sur n'importe quelle slide dans le menu pour y accéder directement</li>
+                <li>L'URL se met à jour automatiquement pour sauvegarder votre position</li>
+            </ul>
+        </div>
+
+        <div class="sessions-container">
+            <!-- Session 1 -->
+            <a href="presentation_session_1.html" class="session-card">
+                <div class="session-number">1</div>
+                <h2 class="session-title">COMPRENDRE</h2>
+                <p class="session-subtitle">Les mécanismes de l'IA générative</p>
+                <div class="session-duration">45 minutes</div>
+                
+                <div class="session-topics">
+                    <h4>Au programme</h4>
+                    <ul class="topic-list">
+                        <li>Mécanisme d'attention</li>
+                        <li>Génération de tokens</li>
+                        <li>Température & créativité</li>
+                        <li>Applications pratiques</li>
+                        <li>Bonnes pratiques</li>
+                    </ul>
+                </div>
+            </a>
+
+            <!-- Session 2 -->
+            <a href="presentation_session_2.html" class="session-card">
+                <div class="session-number">2</div>
+                <h2 class="session-title">MAÎTRISER</h2>
+                <p class="session-subtitle">L'art du prompting efficace</p>
+                <div class="session-duration">45 minutes</div>
+                
+                <div class="session-topics">
+                    <h4>Au programme</h4>
+                    <ul class="topic-list">
+                        <li>Framework R-C-I-F</li>
+                        <li>Atelier pratique</li>
+                        <li>Techniques avancées</li>
+                        <li>Chain of Thought</li>
+                        <li>Few-Shot Learning</li>
+                    </ul>
+                </div>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>Prime Analytics × Alteryx</p>
+            <p class="trainer-info">Formateur : Majdi Ghorbel - Product Owner Prime AI</p>
+        </div>
+    </div>
+</body>
+</html>

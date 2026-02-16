@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keep Practicing - La Clé du Succès</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de particules énergétiques */
+        .energy-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .energy-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #4ECDC4;
+            border-radius: 50%;
+        }
+
+        /* Container principal */
+        .main-container {
+            text-align: center;
+            z-index: 10;
+            max-width: 1200px;
+            padding: 0 60px;
+        }
+
+        /* Titre principal animé */
+        .main-title {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: titleReveal 1s ease-out forwards;
+            position: relative;
+        }
+
+        @keyframes titleReveal {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .title-line {
+            display: block;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-line:nth-child(2) {
+            font-size: 6rem;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                filter: brightness(1);
+                transform: scale(1);
+            }
+            50% {
+                filter: brightness(1.2) drop-shadow(0 0 30px #FFD93D);
+                transform: scale(1.05);
+            }
+        }
+
+        /* Message motivant */
+        .motivation-message {
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Stats de progression */
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            opacity: 0;
+            animation: slideUp 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.6s; }
+        .stat-card:nth-child(2) { animation-delay: 0.8s; }
+        .stat-card:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: #4ECDC4;
+            box-shadow: 0 20px 40px rgba(78, 205, 196, 0.3);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #FFD93D;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Call to action */
+        .cta-section {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border: 2px solid rgba(255, 217, 61, 0.3);
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .cta-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 25px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .action-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .action-item:hover {
+            background: rgba(78, 205, 196, 0.2);
+            transform: scale(1.05);
+        }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .action-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Quote final */
+        .final-quote {
+            font-size: 1.5rem;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 40px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2s forwards;
+        }
+
+        .quote-author {
+            display: block;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            color: #FFD93D;
+            font-style: normal;
+        }
+
+        /* Rocket animation */
+        .rocket {
+            position: absolute;
+            font-size: 60px;
+            animation: rocketFly 10s ease-in-out infinite;
+        }
+
+        @keyframes rocketFly {
+            0% {
+                bottom: -100px;
+                left: 10%;
+                transform: rotate(45deg);
+            }
+            50% {
+                bottom: 50%;
+                left: 50%;
+                transform: rotate(45deg) scale(1.2);
+            }
+            100% {
+                bottom: 120%;
+                left: 90%;
+                transform: rotate(45deg) scale(0.8);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .progress-stats,
+            .action-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-title { font-size: 3.5rem; }
+            .title-line:nth-child(2) { font-size: 4rem; }
+            .motivation-message { font-size: 1.5rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Effet d'énergie -->
+    <div class="energy-field" id="energyField"></div>
+
+    <!-- Rocket animation -->
+    <div class="rocket">🚀</div>
+
+    <div class="main-container">
+        <!-- Titre principal -->
+        <h1 class="main-title">
+            <span class="title-line">KEEP</span>
+            <span class="title-line">PRACTICING!</span>
+        </h1>
+
+        <!-- Message motivant -->
+        <p class="motivation-message">
+            L'excellence vient avec la pratique quotidienne 💪
+        </p>
+
+        <!-- Stats de progression -->
+        <div class="progress-stats">
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value">21</div>
+                <div class="stat-label">jours pour créer une habitude</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-value">10x</div>
+                <div class="stat-label">amélioration en 3 mois</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-value">∞</div>
+                <div class="stat-label">possibilités avec R-C-I-F</div>
+            </div>
+        </div>
+
+        <!-- Call to action -->
+        <div class="cta-section">
+            <h2 class="cta-title">🎯 Votre plan d'action pour les 30 prochains jours</h2>
+            <div class="action-grid">
+                <div class="action-item">
+                    <div class="action-icon">📅</div>
+                    <div class="action-text">1 prompt R-C-I-F<br>par jour</div>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">🤝</div>
+                    <div class="action-text">Partagez vos<br>succès en équipe</div>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">📊</div>
+                    <div class="action-text">Mesurez vos<br>gains de temps</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quote final -->
+        <div class="final-quote">
+            "Le futur appartient à ceux qui maîtrisent l'art du prompt"
+            <span class="quote-author">- Vous, dans 3 mois 🚀</span>
+        </div>
+    </div>
+
+    <script>
+        // Créer le champ d'énergie
+        function createEnergyField() {
+            const field = document.getElementById('energyField');
+            
+            for (let i = 0; i < 100; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'energy-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                field.appendChild(particle);
+                
+                // Animation aléatoire
+                const duration = 5000 + Math.random() * 10000;
+                const delay = Math.random() * 5000;
+                
+                particle.animate([
+                    {
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 0
+                    },
+                    {
+                        transform: `translate(${(Math.random() - 0.5) * 200}px, ${(Math.random() - 0.5) * 200}px) scale(2)`,
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${(Math.random() - 0.5) * 400}px, ${(Math.random() - 0.5) * 400}px) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: duration,
+                    delay: delay,
+                    iterations: Infinity
+                });
+            }
+        }
+
+        createEnergyField();
+
+        // Animation des cartes stats
+        const statValues = document.querySelectorAll('.stat-value');
+        statValues.forEach((value, index) => {
+            const finalValue = value.textContent;
+            if (finalValue !== '∞') {
+                let current = 0;
+                const target = parseInt(finalValue);
+                const increment = target / 50;
+                
+                const counter = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(counter);
+                    }
+                    value.textContent = Math.floor(current);
+                }, 30);
+            }
+        });
+
+        // Effet de particules au survol des actions
+        const actionItems = document.querySelectorAll('.action-item');
+        actionItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                createSparkles(item);
+            });
+        });
+
+        function createSparkles(element) {
+            for (let i = 0; i < 10; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.style.position = 'absolute';
+                sparkle.style.width = '4px';
+                sparkle.style.height = '4px';
+                sparkle.style.background = ['#FF6B00', '#FFD93D', '#4ECDC4'][Math.floor(Math.random() * 3)];
+                sparkle.style.borderRadius = '50%';
+                sparkle.style.pointerEvents = 'none';
+                
+                const rect = element.getBoundingClientRect();
+                const x = Math.random() * rect.width;
+                const y = Math.random() * rect.height;
+                
+                sparkle.style.left = rect.left + x + 'px';
+                sparkle.style.top = rect.top + y + 'px';
+                
+                document.body.appendChild(sparkle);
+                
+                const angle = (Math.PI * 2 * i) / 10;
+                const velocity = 50 + Math.random() * 50;
+                
+                sparkle.animate([
+                    {
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(${Math.cos(angle) * velocity}px, ${Math.sin(angle) * velocity}px) scale(0)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 1000,
+                    easing: 'ease-out'
+                }).onfinish = () => sparkle.remove();
+            }
+        }
+
+        // Création continue de fusées
+        setInterval(() => {
+            const rocket = document.createElement('div');
+            rocket.textContent = '🚀';
+            rocket.style.position = 'absolute';
+            rocket.style.fontSize = '40px';
+            rocket.style.pointerEvents = 'none';
+            
+            const startX = Math.random() * window.innerWidth;
+            rocket.style.left = startX + 'px';
+            rocket.style.bottom = '-50px';
+            
+            document.body.appendChild(rocket);
+            
+            rocket.animate([
+                {
+                    bottom: '-50px',
+                    transform: 'rotate(45deg) scale(1)',
+                    opacity: 1
+                },
+                {
+                    bottom: window.innerHeight + 100 + 'px',
+                    transform: `rotate(45deg) scale(0.5) translateX(${(Math.random() - 0.5) * 200}px)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 5000,
+                easing: 'ease-in'
+            }).onfinish = () => rocket.remove();
+        }, 3000);
+
+        // Animation du titre principal
+        const titleLines = document.querySelectorAll('.title-line');
+        setInterval(() => {
+            titleLines.forEach((line, index) => {
+                setTimeout(() => {
+                    line.style.transform = 'scale(1.1)';
+                    line.style.filter = 'brightness(1.5)';
+                    
+                    setTimeout(() => {
+                        line.style.transform = 'scale(1)';
+                        line.style.filter = 'brightness(1)';
+                    }, 300);
+                }, index * 200);
+            });
+        }, 3000);
+
+        // Effet de confettis final
+        setTimeout(() => {
+            createConfetti();
+        }, 3000);
+
+        function createConfetti() {
+            const colors = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-20px';
+                confetti.style.pointerEvents = 'none';
+                
+                document.body.appendChild(confetti);
+                
+                const duration = 3000 + Math.random() * 2000;
+                const rotateAngle = Math.random() * 720 - 360;
+                
+                confetti.animate([
+                    {
+                        top: '-20px',
+                        transform: 'rotate(0deg)',
+                        opacity: 1
+                    },
+                    {
+                        top: window.innerHeight + 20 + 'px',
+                        transform: `rotate(${rotateAngle}deg)`,
+                        opacity: 1
+                    }
+                ], {
+                    duration: duration,
+                    delay: Math.random() * 1000,
+                    easing: 'ease-in'
+                }).onfinish = () => confetti.remove();
+            }
+        }
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

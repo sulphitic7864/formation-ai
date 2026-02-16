@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Température et Top-K : Contrôlez la Créativité</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Container principal - RÉDUIT */
+        .main-container {
+            max-width: 900px;
+            width: 100%;
+            padding: 0 40px;
+            text-align: center;
+        }
+
+        /* Titre - RÉDUIT */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .highlight {
+            background: linear-gradient(90deg, #4ECDC4, #FF6B00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Phrase de départ */
+        .input-phrase {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 40px;
+            font-size: 1.3rem;
+            font-weight: 500;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .phrase-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+        }
+
+        /* Contrôles interactifs */
+        .controls-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 0.6s forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .control-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .control-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .control-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Sliders personnalisés */
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        .slider-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .temp-value {
+            background: linear-gradient(90deg, #4ECDC4, #FF6B00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .topk-value {
+            color: #4ECDC4;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        #tempSlider::-webkit-slider-thumb {
+            background: linear-gradient(135deg, #4ECDC4, #FF6B00);
+        }
+
+        #topkSlider::-webkit-slider-thumb {
+            background: #4ECDC4;
+        }
+
+        /* Visualisation des probabilités */
+        .probability-visualization {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 1s forwards;
+        }
+
+        .viz-title {
+            font-size: 1.2rem;
+            color: #FF6B00;
+            margin-bottom: 20px;
+        }
+
+        /* Barres de probabilité */
+        .probability-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .prob-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .word-label {
+            min-width: 120px;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .prob-bar-container {
+            flex: 1;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prob-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #FF6B00);
+            border-radius: 15px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+
+        .prob-percentage {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #0A2540;
+        }
+
+        /* État désactivé pour top-k */
+        .prob-item.disabled {
+            opacity: 0.3;
+        }
+
+        .prob-item.disabled .prob-bar {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Résultat généré */
+        .generated-result {
+            background: rgba(78, 205, 196, 0.05);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 1.5s forwards;
+        }
+
+        .result-label {
+            font-size: 1rem;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+        }
+
+        .result-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .selected-word {
+            color: #FF6B00;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .selected-word::after {
+            content: '✓';
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            font-size: 0.8rem;
+            color: #4ECDC4;
+        }
+
+        /* Animation du tirage */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .dice-roll {
+            display: inline-block;
+            font-size: 2rem;
+            animation: spin 0.5s ease-in-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .controls-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            h1 { font-size: 2rem; }
+            .input-phrase { font-size: 1.1rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>Température & Top-K : <span class="highlight">Contrôle Interactif</span></h1>
+
+        <!-- Annotation narrative -->
+        <p style="font-size: 1.1rem; color: rgba(255,255,255,0.8); margin-bottom: 30px; opacity: 0; animation: fadeIn 0.8s ease-out 0.3s forwards;">
+            🎛️ <strong>Jouez avec les curseurs</strong> pour voir comment l'IA change ses prédictions en temps réel
+        </p>
+
+        <!-- Phrase de départ -->
+        <div class="input-phrase">
+            <div class="phrase-label">Notre phrase financière :</div>
+            "Le cours de l'action Total monte après l'annonce..."
+        </div>
+
+        <!-- Contrôles -->
+        <div class="controls-container">
+            <!-- Température -->
+            <div class="control-group">
+                <div class="control-title">
+                    <span class="control-icon">🌡️</span>
+                    <span>Température</span>
+                </div>
+                <div class="slider-container">
+                    <div class="slider-value temp-value" id="tempValue">0.5</div>
+                    <input type="range" id="tempSlider" min="0" max="100" value="50">
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 0.8rem; color: rgba(255,255,255,0.5)">
+                        <span>❄️ Précis</span>
+                        <span>🔥 Créatif</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top-K -->
+            <div class="control-group">
+                <div class="control-title">
+                    <span class="control-icon">🎯</span>
+                    <span>Top-K</span>
+                </div>
+                <div class="slider-container">
+                    <div class="slider-value topk-value" id="topkValue">5</div>
+                    <input type="range" id="topkSlider" min="1" max="10" value="5">
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 0.8rem; color: rgba(255,255,255,0.5)">
+                        <span>1 choix</span>
+                        <span>10 choix</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualisation des probabilités -->
+        <div class="probability-visualization">
+            <div class="viz-title">Distribution des probabilités pour le mot suivant</div>
+            <div class="probability-bars" id="probBars">
+                <!-- Généré dynamiquement -->
+            </div>
+        </div>
+
+        <!-- Résultat -->
+        <div class="generated-result">
+            <div class="result-label">
+                <span class="dice-roll">🎲</span> Mot sélectionné :
+            </div>
+            <div class="result-text">
+                "Le cours de l'action Total monte après l'annonce <span class="selected-word" id="selectedWord">des résultats</span>"
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mots candidats avec leurs probabilités de base
+        const candidates = [
+            { word: "des résultats", baseProb: 0.35 },
+            { word: "du dividende", baseProb: 0.20 },
+            { word: "du PDG", baseProb: 0.15 },
+            { word: "surprise", baseProb: 0.10 },
+            { word: "de ce matin", baseProb: 0.08 },
+            { word: "officielle", baseProb: 0.05 },
+            { word: "trimestrielle", baseProb: 0.03 },
+            { word: "exceptionnelle", baseProb: 0.02 },
+            { word: "historique", baseProb: 0.01 },
+            { word: "spectaculaire", baseProb: 0.01 }
+        ];
+
+        // Éléments DOM
+        const tempSlider = document.getElementById('tempSlider');
+        const topkSlider = document.getElementById('topkSlider');
+        const tempValue = document.getElementById('tempValue');
+        const topkValue = document.getElementById('topkValue');
+        const probBars = document.getElementById('probBars');
+        const selectedWord = document.getElementById('selectedWord');
+
+        // Fonction pour ajuster les probabilités selon la température
+        function adjustProbabilities(temperature) {
+            const adjusted = candidates.map(c => {
+                const logit = Math.log(c.baseProb);
+                const scaledLogit = logit / temperature;
+                return {
+                    ...c,
+                    adjustedProb: Math.exp(scaledLogit)
+                };
+            });
+
+            // Normaliser
+            const sum = adjusted.reduce((acc, c) => acc + c.adjustedProb, 0);
+            return adjusted.map(c => ({
+                ...c,
+                adjustedProb: c.adjustedProb / sum
+            }));
+        }
+
+        // Fonction pour sélectionner un mot
+        function selectWord(probabilities, topK) {
+            // Filtrer par top-K
+            const sorted = [...probabilities].sort((a, b) => b.adjustedProb - a.adjustedProb);
+            const topKCandidates = sorted.slice(0, topK);
+            
+            // Normaliser les probabilités du top-K
+            const topKSum = topKCandidates.reduce((acc, c) => acc + c.adjustedProb, 0);
+            const normalized = topKCandidates.map(c => ({
+                ...c,
+                normalizedProb: c.adjustedProb / topKSum
+            }));
+
+            // Sélection aléatoire pondérée
+            const random = Math.random();
+            let cumulative = 0;
+            
+            for (const candidate of normalized) {
+                cumulative += candidate.normalizedProb;
+                if (random <= cumulative) {
+                    return candidate.word;
+                }
+            }
+            
+            return normalized[0].word;
+        }
+
+        // Fonction pour mettre à jour la visualisation
+        function updateVisualization() {
+            const temperature = parseFloat(tempSlider.value) / 100;
+            const topK = parseInt(topkSlider.value);
+            
+            // Mettre à jour les valeurs affichées
+            tempValue.textContent = temperature.toFixed(1);
+            topkValue.textContent = topK;
+            
+            // Calculer les probabilités ajustées
+            const adjusted = adjustProbabilities(temperature);
+            
+            // Créer les barres
+            probBars.innerHTML = '';
+            adjusted.forEach((candidate, index) => {
+                const isInTopK = index < topK;
+                const item = document.createElement('div');
+                item.className = `prob-item ${!isInTopK ? 'disabled' : ''}`;
+                item.style.animationDelay = `${index * 0.05}s`;
+                
+                const percentage = (candidate.adjustedProb * 100).toFixed(1);
+                
+                item.innerHTML = `
+                    <div class="word-label">${candidate.word}</div>
+                    <div class="prob-bar-container">
+                        <div class="prob-bar" style="width: ${percentage}%">
+                            <span class="prob-percentage">${percentage}%</span>
+                        </div>
+                    </div>
+                `;
+                
+                probBars.appendChild(item);
+            });
+            
+            // Sélectionner un mot
+            const selected = selectWord(adjusted, topK);
+            selectedWord.textContent = selected;
+            
+            // Animation du dé
+            const dice = document.querySelector('.dice-roll');
+            dice.style.animation = 'none';
+            setTimeout(() => {
+                dice.style.animation = 'spin 0.5s ease-in-out';
+            }, 10);
+        }
+
+        // Événements
+        tempSlider.addEventListener('input', updateVisualization);
+        topkSlider.addEventListener('input', updateVisualization);
+
+        // Initialisation
+        setTimeout(updateVisualization, 1000);
+
+        // Auto-démo
+        setTimeout(() => {
+            // Animer la température
+            let temp = 50;
+            const tempInterval = setInterval(() => {
+                temp += 2;
+                if (temp > 90) {
+                    clearInterval(tempInterval);
+                    // Puis animer top-k
+                    let k = 5;
+                    const topkInterval = setInterval(() => {
+                        k -= 1;
+                        if (k < 2) {
+                            clearInterval(topkInterval);
+                        } else {
+                            topkSlider.value = k;
+                            updateVisualization();
+                        }
+                    }, 800);
+                } else {
+                    tempSlider.value = temp;
+                    updateVisualization();
+                }
+            }, 100);
+        }, 3000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

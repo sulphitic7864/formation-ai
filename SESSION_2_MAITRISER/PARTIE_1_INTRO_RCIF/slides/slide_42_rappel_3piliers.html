@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rappel : Les 3 Piliers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+            text-align: center;
+        }
+
+        /* Titre */
+        .title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .title-highlight {
+            color: #FFD93D;
+        }
+
+        /* Grille des piliers */
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        /* Carte pilier */
+        .pillar-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .pillar-card:nth-child(1) {
+            animation-delay: 0.2s;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .pillar-card:nth-child(2) {
+            animation-delay: 0.4s;
+            border: 2px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .pillar-card:nth-child(3) {
+            animation-delay: 0.6s;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Numéro du pilier */
+        .pillar-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 3rem;
+            font-weight: 800;
+            opacity: 0.1;
+        }
+
+        /* Icône du pilier */
+        .pillar-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .pillar-card:nth-child(1) .pillar-icon { animation-delay: 0s; color: #FF6B00; }
+        .pillar-card:nth-child(2) .pillar-icon { animation-delay: 0.5s; color: #FFD93D; }
+        .pillar-card:nth-child(3) .pillar-icon { animation-delay: 1s; color: #4ECDC4; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Titre du pilier */
+        .pillar-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        /* Description du pilier */
+        .pillar-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Insight du pilier */
+        .pillar-insight {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        .pillar-insight strong {
+            color: #FFD93D;
+        }
+
+        /* Transition Ferrari */
+        .ferrari-transition {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .ferrari-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .ferrari-highlight {
+            color: #FF6B00;
+            font-size: 2rem;
+        }
+
+        /* Icône Ferrari */
+        .ferrari-icon {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 4rem;
+            opacity: 0.2;
+            animation: drive 10s ease-in-out infinite;
+        }
+
+        @keyframes drive {
+            0%, 100% { transform: translateY(-50%) translateX(0); }
+            50% { transform: translateY(-50%) translateX(-20px); }
+        }
+
+        /* Effet de check */
+        .check-mark {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 30px;
+            height: 30px;
+            background: #4ECDC4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #0A2540;
+            opacity: 0;
+            transform: scale(0);
+            animation: popIn 0.5s ease-out forwards;
+        }
+
+        .pillar-card:nth-child(1) .check-mark { animation-delay: 1s; }
+        .pillar-card:nth-child(2) .check-mark { animation-delay: 1.2s; }
+        .pillar-card:nth-child(3) .check-mark { animation-delay: 1.4s; }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .pillars-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2.5rem; }
+            .pillar-card { padding: 30px; }
+            .ferrari-text { font-size: 1.5rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">
+            En <span class="title-highlight">45 minutes</span>, vous avez compris :
+        </h1>
+
+        <!-- Grille des piliers -->
+        <div class="pillars-grid">
+            <!-- Pilier 1 : Attention -->
+            <div class="pillar-card">
+                <div class="check-mark">✓</div>
+                <div class="pillar-number">1</div>
+                <div class="pillar-icon">🎯</div>
+                <h2 class="pillar-title">L'Attention</h2>
+                <p class="pillar-desc">
+                    L'IA analyse le contexte<br>
+                    avec 96 projecteurs
+                </p>
+                <div class="pillar-insight">
+                    <strong>Résultat :</strong> L'IA comprend les nuances et le contexte
+                </div>
+            </div>
+
+            <!-- Pilier 2 : Température -->
+            <div class="pillar-card">
+                <div class="check-mark">✓</div>
+                <div class="pillar-number">2</div>
+                <div class="pillar-icon">🌡️</div>
+                <h2 class="pillar-title">La Température</h2>
+                <p class="pillar-desc">
+                    Vous contrôlez la créativité<br>
+                    de 0 (précis) à 1 (créatif)
+                </p>
+                <div class="pillar-insight">
+                    <strong>Résultat :</strong> Réponses adaptées à chaque besoin
+                </div>
+            </div>
+
+            <!-- Pilier 3 : ROI -->
+            <div class="pillar-card">
+                <div class="check-mark">✓</div>
+                <div class="pillar-number">3</div>
+                <div class="pillar-icon">💰</div>
+                <h2 class="pillar-title">Le ROI</h2>
+                <p class="pillar-desc">
+                    1.3M€ de valeur créée<br>
+                    par 4 personas
+                </p>
+                <div class="pillar-insight">
+                    <strong>Résultat :</strong> Impact business mesurable et immédiat
+                </div>
+            </div>
+        </div>
+
+        <!-- Transition Ferrari -->
+        <div class="ferrari-transition">
+            <div class="ferrari-icon">🏎️</div>
+            <p class="ferrari-text">
+                Mais... savoir comment ça marche ne suffit pas.<br>
+                C'est comme connaître le moteur d'une Ferrari...<br>
+                <span class="ferrari-highlight">Sans savoir CONDUIRE !</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Animation des cartes au survol
+        const cards = document.querySelectorAll('.pillar-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Créer des particules
+                for (let i = 0; i < 5; i++) {
+                    createParticle(card);
+                }
+            });
+        });
+
+        function createParticle(card) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = getCardColor(card);
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const rect = card.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            card.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        function getCardColor(card) {
+            const colors = ['#FF6B00', '#FFD93D', '#4ECDC4'];
+            const index = Array.from(cards).indexOf(card);
+            return colors[index];
+        }
+
+        // Animation continue de l'icône Ferrari
+        const ferrariTransition = document.querySelector('.ferrari-transition');
+        setInterval(() => {
+            // Créer un effet de vitesse
+            const speedLine = document.createElement('div');
+            speedLine.style.position = 'absolute';
+            speedLine.style.right = '120px';
+            speedLine.style.top = '50%';
+            speedLine.style.width = '50px';
+            speedLine.style.height = '2px';
+            speedLine.style.background = 'linear-gradient(90deg, transparent, #FF6B00)';
+            speedLine.style.transform = 'translateY(-50%)';
+            
+            ferrariTransition.appendChild(speedLine);
+            
+            speedLine.animate([
+                {
+                    opacity: 1,
+                    transform: 'translateY(-50%) translateX(0)'
+                },
+                {
+                    opacity: 0,
+                    transform: 'translateY(-50%) translateX(100px)'
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => speedLine.remove();
+        }, 500);
+
+        // Effet de brillance sur les insights
+        const insights = document.querySelectorAll('.pillar-insight');
+        let currentInsight = 0;
+
+        setInterval(() => {
+            insights.forEach((insight, index) => {
+                if (index === currentInsight) {
+                    insight.style.background = 'rgba(255, 217, 61, 0.1)';
+                    insight.style.transform = 'scale(1.02)';
+                } else {
+                    insight.style.background = 'rgba(255, 255, 255, 0.05)';
+                    insight.style.transform = 'scale(1)';
+                }
+            });
+            currentInsight = (currentInsight + 1) % insights.length;
+        }, 2000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

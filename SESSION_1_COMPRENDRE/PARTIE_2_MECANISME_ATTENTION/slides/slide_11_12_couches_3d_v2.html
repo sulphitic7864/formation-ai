@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GPT-4 : 96 Analyses Simultanées</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #0a2540;
+        color: #ffffff;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 85vw;
+      }
+
+      /* Container principal format présentation */
+      .slide-container {
+        width: 90vw;
+        height: 88vh;
+        max-width: 1500px;
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        grid-template-rows: auto 1fr auto;
+        gap: 20px;
+        padding: 15px 20px;
+        position: relative;
+        z-index: 10;
+      }
+
+      /* Titre responsive */
+      h1 {
+        font-size: clamp(1.3rem, 2.5vw, 2.2rem);
+        font-weight: 700;
+        text-align: center;
+        opacity: 0;
+        animation: fadeInDown 0.8s ease-out forwards;
+        grid-column: 1 / -1;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-3vh);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .highlight {
+        color: #ff6b00;
+        font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+        display: block;
+        margin-top: 1vh;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      /* Visualisation 3D des couches responsive */
+      .layers-visualization {
+        position: relative;
+        transform-style: preserve-3d;
+        animation: rotate3D 20s linear infinite;
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: center;
+        align-self: center;
+      }
+
+      @keyframes rotate3D {
+        from {
+          transform: rotateX(-20deg) rotateY(0deg);
+        }
+        to {
+          transform: rotateX(-20deg) rotateY(360deg);
+        }
+      }
+
+      /* Couche individuelle responsive */
+      .layer {
+        position: absolute;
+        width: 42vw;
+        height: 28vh;
+        max-width: 750px;
+        max-height: 450px;
+        left: 50%;
+        top: 50%;
+        transform-style: preserve-3d;
+        opacity: 0;
+        animation: slideInLayer 0.5s ease-out forwards;
+      }
+
+      @keyframes slideInLayer {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -50%) translateZ(-17vw) scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%) translateZ(var(--z-offset)) scale(1);
+        }
+      }
+
+      /* Surface de la couche */
+      .layer-surface {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 107, 0, 0.1) 0%,
+          rgba(255, 107, 0, 0.05) 50%,
+          rgba(78, 205, 196, 0.05) 100%
+        );
+        border: 0.2vw solid rgba(255, 107, 0, 0.3);
+        border-radius: 2vw;
+        backdrop-filter: blur(5px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Grille d'attention (8 têtes) responsive */
+      .attention-heads {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 0.8vw;
+        padding: 12px 16px;
+        width: 75%;
+        height: 55%;
+      }
+
+      .attention-head {
+        background: rgba(255, 107, 0, 0.2);
+        border: 0.1vw solid rgba(255, 107, 0, 0.4);
+        border-radius: 1vw;
+        position: relative;
+        overflow: hidden;
+        animation: headPulse 3s ease-in-out infinite;
+      }
+
+      .attention-head::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 107, 0, 0.4),
+          transparent
+        );
+        transform: translate(-50%, -50%);
+        animation: scan 2s linear infinite;
+      }
+
+      @keyframes headPulse {
+        0%,
+        100% {
+          background: rgba(255, 107, 0, 0.2);
+        }
+        50% {
+          background: rgba(255, 107, 0, 0.4);
+        }
+      }
+
+      @keyframes scan {
+        from {
+          transform: translate(-50%, -50%) scale(0);
+          opacity: 1;
+        }
+        to {
+          transform: translate(-50%, -50%) scale(2);
+          opacity: 0;
+        }
+      }
+
+      /* Numéro de couche responsive */
+      .layer-number {
+        position: absolute;
+        top: 1.5vh;
+        left: 1.5vw;
+        font-size: clamp(0.8rem, 1.3vw, 1.1rem);
+        font-weight: 700;
+        color: #ff6b00;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 0.4vh 1.2vw;
+        border-radius: 1.5vw;
+        z-index: 10;
+      }
+
+      /* Info de la couche responsive */
+      .layer-info {
+        position: absolute;
+        bottom: 1.5vh;
+        right: 1.5vw;
+        font-size: clamp(0.7rem, 1.1vw, 0.9rem);
+        color: rgba(255, 255, 255, 0.8);
+        text-align: right;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 0.3vh 1vw;
+        border-radius: 1vw;
+        z-index: 10;
+      }
+
+      /* Positionnement des couches avec viewport units */
+      .layer:nth-child(1) {
+        --z-offset: 0vw;
+        animation-delay: 0.1s;
+      }
+      .layer:nth-child(2) {
+        --z-offset: 3vw;
+        animation-delay: 0.2s;
+      }
+      .layer:nth-child(3) {
+        --z-offset: 6vw;
+        animation-delay: 0.3s;
+      }
+      .layer:nth-child(4) {
+        --z-offset: 9vw;
+        animation-delay: 0.4s;
+      }
+      .layer:nth-child(5) {
+        --z-offset: 10vw;
+        animation-delay: 0.5s;
+      }
+      .layer:nth-child(6) {
+        --z-offset: 12vw;
+        animation-delay: 0.6s;
+      }
+      .layer:nth-child(7) {
+        --z-offset: 15vw;
+        animation-delay: 0.7s;
+      }
+      .layer:nth-child(8) {
+        --z-offset: 17vw;
+        animation-delay: 0.8s;
+      }
+      .layer:nth-child(9) {
+        --z-offset: 20vw;
+        animation-delay: 0.9s;
+      }
+      .layer:nth-child(10) {
+        --z-offset: 22vw;
+        animation-delay: 1s;
+      }
+      .layer:nth-child(11) {
+        --z-offset: 25vw;
+        animation-delay: 1.1s;
+      }
+      .layer:nth-child(12) {
+        --z-offset: 28vw;
+        animation-delay: 1.2s;
+      }
+
+      /* Statistiques responsive */
+      .stats-container {
+        display: flex;
+        justify-content: center;
+        gap: 35px;
+        opacity: 0;
+        animation: fadeIn 1s ease-out 2s forwards;
+        grid-column: 1 / -1;
+        grid-row: 3;
+      }
+
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+
+      .stat-box {
+        text-align: center;
+        padding: 2vh 3vw;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 1.5vw;
+        border: 0.1vw solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .stat-box:hover {
+        transform: translateY(-0.5vh);
+        border-color: #ff6b00;
+        background: rgba(255, 107, 0, 0.05);
+      }
+
+      .stat-number {
+        font-size: clamp(2.5rem, 4vw, 3.5rem);
+        font-weight: 800;
+        color: #ff6b00;
+        display: block;
+        margin-bottom: 1vh;
+      }
+
+      .stat-label {
+        font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      /* Contrôles de rotation responsive */
+      .rotation-controls {
+        position: absolute;
+        top: 3vh;
+        right: 1vw;
+        display: flex;
+        /* flex-direction: column; */
+        gap: 10px;
+        opacity: 0;
+        animation: fadeIn 0.5s ease-out 2.5s forwards;
+      }
+
+      .control-btn {
+        padding: 1vh 2vw;
+        background: rgba(255, 255, 255, 0.1);
+        border: 0.1vw solid rgba(255, 255, 255, 0.3);
+        border-radius: 2.5vw;
+        color: #ffffff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: clamp(0.8rem, 1.3vw, 1.1rem);
+      }
+
+      .control-btn:hover {
+        background: rgba(255, 107, 0, 0.2);
+        border-color: #ff6b00;
+        transform: scale(1.05);
+      }
+
+      .control-btn.active {
+        background: #ff6b00;
+        color: #0a2540;
+        border-color: #ff6b00;
+      }
+
+      /* Tableau explicatif responsive */
+      .explanation-panel {
+        grid-column: 2;
+        grid-row: 2;
+        background: rgba(255, 255, 255, 0.02);
+        border: 0.1vw solid rgba(255, 255, 255, 0.1);
+        border-radius: 1.5vw;
+        padding: 20px;
+        opacity: 0;
+        animation: fadeIn 1s ease-out 1.5s forwards;
+        overflow-y: auto;
+      }
+
+      .explanation-title {
+        font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+        font-weight: 600;
+        color: #ff6b00;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      .layer-explanation {
+        margin-bottom: 12px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 0.8vw;
+        border-left: 3px solid #ff6b00;
+      }
+
+      .layer-title {
+        font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+        font-weight: 600;
+        color: #ff6b00;
+        margin-bottom: 4px;
+      }
+
+      .layer-desc {
+        font-size: clamp(0.8rem, 1.2vw, 1rem);
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.3;
+      }
+
+      .key-insight {
+        background: rgba(255, 107, 0, 0.1);
+        border: 0.1vw solid #ff6b00;
+        border-radius: 1vw;
+        padding: 12px;
+        margin-top: 15px;
+      }
+
+      .insight-title {
+        font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+        font-weight: 600;
+        color: #ff6b00;
+        margin-bottom: 6px;
+      }
+
+      .insight-text {
+        font-size: clamp(0.8rem, 1.2vw, 1rem);
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.4;
+      }
+
+      /* Media queries pour très grandes résolutions */
+      @media (min-width: 2560px) {
+        /* Container principal format présentation */
+        .slide-container {
+          width: 90vw;
+          height: 88vh;
+          max-width: 1500px;
+          display: grid;
+          grid-template-columns: 1fr 400px;
+          grid-template-rows: auto 1fr auto;
+          gap: 20px;
+          padding: 15px 20px;
+          position: relative;
+          z-index: 10;
+        }
+      }
+
+      /* Ajustements pour écrans 4:3 */
+      @media (max-aspect-ratio: 4/3) {
+        .layer {
+          width: 29vw;
+          height: 20vh;
+        }
+        .stats-container {
+          gap: 30px;
+        }
+      }
+
+      /* Ajustement pour petits écrans (présentation sur laptop) */
+      @media (max-height: 800px) {
+        .layers-visualization {
+          margin: 2vh auto;
+        }
+        .layer {
+          height: 20vh;
+        }
+        .stats-container {
+          margin-top: 2vh;
+        }
+      }
+
+      /* Professional Footer Component */
+      .professional-footer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 80px;
+        background: linear-gradient(
+          135deg,
+          rgba(10, 37, 64, 0.95) 0%,
+          rgba(26, 53, 86, 0.95) 100%
+        );
+        backdrop-filter: blur(10px);
+        border-top: 2px solid rgba(255, 107, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        z-index: 1000;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      .footer-section {
+        display: flex;
+        align-items: center;
+        height: 100%;
+      }
+
+      .footer-left {
+        justify-content: flex-start;
+      }
+
+      .footer-center {
+        justify-content: center;
+        flex-grow: 1;
+      }
+
+      .footer-right {
+        justify-content: flex-end;
+      }
+
+      .footer-logo {
+        height: 45px;
+        width: auto;
+        opacity: 0.9;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        filter: brightness(0) invert(1);
+      }
+
+      .footer-logo:hover {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+
+      .alteryx-official-logo {
+        max-width: 120px;
+      }
+
+      .prime-official-logo {
+        max-width: 100px;
+        filter: brightness(0) invert(1) sepia(1) saturate(5000%)
+          hue-rotate(15deg);
+      }
+
+      .alteryx-logo {
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+
+      .prime-logo {
+        color: #ff6b00;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+
+      .expert-info {
+        text-align: right;
+        color: #ffffff;
+      }
+
+      .expert-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ff6b00;
+        margin-bottom: 2px;
+        letter-spacing: 0.5px;
+      }
+
+      .expert-title {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Subtle animation */
+      .professional-footer {
+        animation: footerSlideIn 1s ease-out;
+      }
+
+      @keyframes footerSlideIn {
+        from {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .professional-footer {
+          height: 60px;
+          padding: 0 20px;
+        }
+
+        .footer-logo {
+          height: 35px;
+        }
+
+        .alteryx-official-logo {
+          max-width: 100px;
+        }
+
+        .prime-official-logo {
+          max-width: 80px;
+        }
+
+        .alteryx-logo,
+        .prime-logo {
+          font-size: 18px;
+        }
+
+        .expert-name {
+          font-size: 14px;
+        }
+
+        .expert-title {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="slide-container">
+      <h1>
+        GPT-4 : La Puissance de la Profondeur
+        <span class="highlight">96 analyses simultanées</span>
+      </h1>
+
+      <!-- Visualisation 3D des couches -->
+      <div class="layers-visualization" id="layersViz">
+        <!-- Les 12 couches seront générées par JavaScript -->
+      </div>
+
+      <!-- Tableau explicatif -->
+      <div class="explanation-panel">
+        <h3 class="explanation-title">Analyse Progressive</h3>
+
+        <div class="layer-explanation">
+          <div class="layer-title">Couches 1-3 : Syntaxe</div>
+          <div class="layer-desc">
+            Structure grammaticale, ponctuation, relations de base
+          </div>
+        </div>
+
+        <div class="layer-explanation">
+          <div class="layer-title">Couches 4-6 : Sémantique</div>
+          <div class="layer-desc">
+            Sens des mots, contexte local, relations conceptuelles
+          </div>
+        </div>
+
+        <div class="layer-explanation">
+          <div class="layer-title">Couches 7-9 : Contexte</div>
+          <div class="layer-desc">
+            Cohérence globale, références croisées, logique
+          </div>
+        </div>
+
+        <div class="layer-explanation">
+          <div class="layer-title">Couches 10-12 : Synthèse</div>
+          <div class="layer-desc">Nuances, implications, génération finale</div>
+        </div>
+
+        <div class="key-insight">
+          <div class="insight-title">💡 Puissance du Parallélisme</div>
+          <div class="insight-text">
+            Chaque couche traite <strong>8 perspectives simultanées</strong> du
+            même texte, permettant une compréhension multidimensionnelle en
+            temps réel.
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistiques -->
+      <div class="stats-container">
+        <div class="stat-box">
+          <span class="stat-number">12</span>
+          <span class="stat-label">Couches d'attention</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number">8</span>
+          <span class="stat-label">Têtes par couche</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number">96</span>
+          <span class="stat-label">Analyses totales</span>
+        </div>
+      </div>
+
+      <!-- Contrôles de rotation -->
+      <div class="rotation-controls">
+        <button class="control-btn active" onclick="toggleRotation()">
+          ⏸️ Pause
+        </button>
+        <button class="control-btn" onclick="resetView()">🔄 Reset</button>
+      </div>
+    </div>
+
+    <script>
+      // Générer les 12 couches
+      const layersViz = document.getElementById("layersViz");
+      const layerDescriptions = [
+        "Structure de base",
+        "Relations grammaticales",
+        "Dépendances syntaxiques",
+        "Contexte local",
+        "Patterns récurrents",
+        "Sens des mots",
+        "Relations sémantiques",
+        "Contexte élargi",
+        "Cohérence globale",
+        "Nuances subtiles",
+        "Implications",
+        "Synthèse finale",
+      ];
+
+      for (let i = 1; i <= 12; i++) {
+        const layer = document.createElement("div");
+        layer.className = "layer";
+
+        const surface = document.createElement("div");
+        surface.className = "layer-surface";
+
+        // Numéro de couche
+        const number = document.createElement("div");
+        number.className = "layer-number";
+        number.textContent = `Couche ${i}`;
+
+        // Grille des têtes d'attention
+        const headsGrid = document.createElement("div");
+        headsGrid.className = "attention-heads";
+
+        for (let j = 0; j < 8; j++) {
+          const head = document.createElement("div");
+          head.className = "attention-head";
+          head.style.animationDelay = `${j * 0.2}s`;
+          headsGrid.appendChild(head);
+        }
+
+        // Info de la couche
+        const info = document.createElement("div");
+        info.className = "layer-info";
+        info.textContent = layerDescriptions[i - 1];
+
+        surface.appendChild(number);
+        surface.appendChild(headsGrid);
+        surface.appendChild(info);
+        layer.appendChild(surface);
+        layersViz.appendChild(layer);
+      }
+
+      // Contrôle de rotation
+      let isRotating = true;
+
+      function toggleRotation() {
+        const btn = event.target;
+        isRotating = !isRotating;
+
+        if (isRotating) {
+          layersViz.style.animationPlayState = "running";
+          btn.textContent = "⏸️ Pause";
+        } else {
+          layersViz.style.animationPlayState = "paused";
+          btn.textContent = "▶️ Play";
+        }
+      }
+
+      function resetView() {
+        layersViz.style.animation = "none";
+        setTimeout(() => {
+          layersViz.style.animation = "rotate3D 20s linear infinite";
+        }, 10);
+      }
+
+      // Animation de particules flottantes
+      function createParticle() {
+        const particle = document.createElement("div");
+        particle.style.position = "absolute";
+        particle.style.width = "0.2vw";
+        particle.style.height = "0.2vw";
+        particle.style.background = "#FF6B00";
+        particle.style.borderRadius = "50%";
+        particle.style.pointerEvents = "none";
+        particle.style.opacity = "0.6";
+
+        const startX = Math.random() * 100;
+        const startY = 100;
+
+        particle.style.left = startX + "vw";
+        particle.style.top = startY + "vh";
+
+        document.body.appendChild(particle);
+
+        // Animation
+        particle.animate(
+          [
+            { transform: "translate(0, 0)", opacity: 0 },
+            {
+              transform: `translate(${(Math.random() - 0.5) * 20}vw, -80vh)`,
+              opacity: 0.6,
+            },
+            {
+              transform: `translate(${(Math.random() - 0.5) * 40}vw, -160vh)`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: 8000,
+            easing: "linear",
+          }
+        ).onfinish = () => particle.remove();
+      }
+
+      // Particules désactivées pour un rendu plus professionnel
+      // setInterval(() => {
+      //     if (Math.random() > 0.7) {
+      //         createParticle();
+      //     }
+      // }, 300);
+
+      // Animation des nombres
+      setTimeout(() => {
+        const numbers = document.querySelectorAll(".stat-number");
+        numbers.forEach((num, index) => {
+          const target = parseInt(num.textContent);
+          let current = 0;
+          const increment = target / 30;
+
+          const counter = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              current = target;
+              clearInterval(counter);
+            }
+            num.textContent = Math.floor(current);
+          }, 50);
+        });
+      }, 2000);
+    </script>
+
+    <!-- Professional Footer -->
+    <div class="professional-footer">
+      <div class="footer-section footer-left">
+        <img
+          src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg"
+          alt="Alteryx"
+          class="footer-logo alteryx-official-logo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <div class="alteryx-logo" style="display: none">ALTERYX</div>
+      </div>
+      <div class="footer-section footer-center">
+        <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+        <div class="prime-logo" style="display: none">PRIME ANALYTICS</div>
+      </div>
+      <div class="footer-section footer-right">
+        <div class="expert-info">
+          <div class="expert-name">Majdi Ghorbel</div>
+          <div class="expert-title">Expert IA Prime Analytics</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

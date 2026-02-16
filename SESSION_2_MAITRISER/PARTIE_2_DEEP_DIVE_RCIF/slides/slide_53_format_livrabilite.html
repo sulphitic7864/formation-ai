@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F = Format : La Cerise sur le Gâteau</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 60px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Header F */
+        .f-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .giant-f {
+            font-size: 8rem;
+            font-weight: 800;
+            color: #9B59B6;
+            text-shadow: 0 0 30px rgba(155, 89, 182, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .f-definition {
+            text-align: left;
+        }
+
+        .f-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .f-subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Démonstration visuelle */
+        .format-demo {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 40px;
+            align-items: center;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Document sans/avec format */
+        .document-example {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 30px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .document-example.without {
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            opacity: 0.8;
+        }
+
+        .document-example.with {
+            border: 2px solid rgba(155, 89, 182, 0.3);
+            box-shadow: 0 20px 40px rgba(155, 89, 182, 0.2);
+        }
+
+        .document-example:hover {
+            transform: scale(1.02);
+        }
+
+        .doc-label {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .without .doc-label {
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+        }
+
+        .with .doc-label {
+            background: rgba(155, 89, 182, 0.2);
+            color: #9B59B6;
+        }
+
+        /* Contenu sans format */
+        .text-blob {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: left;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        /* Contenu avec format */
+        .formatted-content {
+            text-align: left;
+        }
+
+        .format-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            opacity: 0;
+            animation: slideInLeft 0.5s ease-out forwards;
+        }
+
+        .format-section:nth-child(2) { animation-delay: 0.8s; }
+        .format-section:nth-child(3) { animation-delay: 1s; }
+        .format-section:nth-child(4) { animation-delay: 1.2s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #9B59B6;
+            margin-bottom: 5px;
+        }
+
+        .section-content {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Transformation arrow */
+        .transform-arrow {
+            font-size: 3rem;
+            color: #FFD93D;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Message impact */
+        .impact-message {
+            background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(255, 217, 61, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            font-size: 1.6rem;
+            font-weight: 600;
+            line-height: 1.6;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1.5s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleY(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        .highlight-transform {
+            color: #9B59B6;
+            font-weight: 800;
+        }
+
+        /* Particules de format */
+        .format-particle {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.2;
+            animation: floatUp 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            to {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        /* Pro tip */
+        .pro-tip {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(155, 89, 182, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            font-size: 1.3rem;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 2s forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            vertical-align: middle;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .format-demo {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .transform-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules de format -->
+    <div class="format-particle" style="left: 10%; animation-delay: 0s;">📊</div>
+    <div class="format-particle" style="left: 25%; animation-delay: 2s;">📈</div>
+    <div class="format-particle" style="left: 40%; animation-delay: 4s;">📝</div>
+    <div class="format-particle" style="left: 55%; animation-delay: 6s;">💡</div>
+    <div class="format-particle" style="left: 70%; animation-delay: 8s;">📋</div>
+    <div class="format-particle" style="left: 85%; animation-delay: 10s;">✨</div>
+
+    <div class="main-container">
+        <!-- Header F -->
+        <div class="f-header">
+            <div class="giant-f">F</div>
+            <div class="f-definition">
+                <h1 class="f-title">= FORMAT</h1>
+                <p class="f-subtitle">La cerise sur le gâteau</p>
+            </div>
+        </div>
+
+        <!-- Démonstration visuelle -->
+        <div class="format-demo">
+            <!-- Sans format -->
+            <div class="document-example without">
+                <div class="doc-label">Sans format 😵</div>
+                <div class="text-blob">
+                    Les ventes du dernier trimestre montrent une tendance intéressante avec plusieurs points à noter notamment dans les catégories principales où nous observons des variations significatives qui méritent notre attention particulière surtout quand on regarde les données en détail on peut voir que certains produits performent mieux que d'autres ce qui suggère des opportunités d'optimisation dans notre stratégie commerciale et marketing pour les prochains mois en considérant également les facteurs externes qui ont pu influencer ces résultats...
+                </div>
+            </div>
+
+            <!-- Flèche de transformation -->
+            <div class="transform-arrow">→</div>
+
+            <!-- Avec format -->
+            <div class="document-example with">
+                <div class="doc-label">Avec format ✨</div>
+                <div class="formatted-content">
+                    <div class="format-section">
+                        <div class="section-title">📊 Tableau de synthèse</div>
+                        <div class="section-content">Top 5 produits | CA | Marge | Tendance</div>
+                    </div>
+                    <div class="format-section">
+                        <div class="section-title">💡 3 Insights clés</div>
+                        <div class="section-content">1. Croissance +25% catégorie A<br>2. Marge en baisse sur B (-5pts)</div>
+                    </div>
+                    <div class="format-section">
+                        <div class="section-title">🎯 Actions prioritaires</div>
+                        <div class="section-content">• Action 1 : ROI estimé 150K€<br>• Action 2 : Quick win sous 7j</div>
+                    </div>
+                    <div class="format-section">
+                        <div class="section-title">📅 Timeline</div>
+                        <div class="section-content">Semaine 1 → Semaine 4 → Mois 3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message d'impact -->
+        <div class="impact-message">
+            Le format transforme une bonne réponse<br>
+            en réponse <span class="highlight-transform">EXCEPTIONNELLE</span> !<br>
+            Prête pour le COMEX en 30 secondes.
+        </div>
+
+        <!-- Pro tip -->
+        <div class="pro-tip">
+            <span class="tip-icon">💡</span>
+            <strong>PRO TIP :</strong> Commencez toujours par "Format :"<br>
+            puis détaillez exactement ce que vous voulez !
+        </div>
+    </div>
+
+    <script>
+        // Animation du document avec format
+        const formatSections = document.querySelectorAll('.format-section');
+        const withDoc = document.querySelector('.document-example.with');
+
+        withDoc.addEventListener('mouseenter', () => {
+            // Créer des particules de succès
+            for (let i = 0; i < 10; i++) {
+                createSuccessParticle(withDoc);
+            }
+            
+            // Animer les sections
+            formatSections.forEach((section, index) => {
+                setTimeout(() => {
+                    section.style.transform = 'translateX(5px)';
+                    section.style.boxShadow = '0 5px 15px rgba(155, 89, 182, 0.3)';
+                    
+                    setTimeout(() => {
+                        section.style.transform = 'translateX(0)';
+                        section.style.boxShadow = 'none';
+                    }, 300);
+                }, index * 100);
+            });
+        });
+
+        function createSuccessParticle(element) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = '#9B59B6';
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const rect = element.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            element.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Effet de brillance sur le message d'impact
+        const impactMessage = document.querySelector('.impact-message');
+        setInterval(() => {
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(155, 89, 182, 0.2), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            impactMessage.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 2000,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 3000);
+
+        // Animation du blob de texte
+        const textBlob = document.querySelector('.text-blob');
+        let opacity = 0.6;
+        let direction = -1;
+
+        setInterval(() => {
+            opacity += 0.05 * direction;
+            if (opacity <= 0.3 || opacity >= 0.6) {
+                direction *= -1;
+            }
+            textBlob.style.opacity = opacity;
+        }, 100);
+
+        // Animation de la flèche
+        const arrow = document.querySelector('.transform-arrow');
+        setInterval(() => {
+            arrow.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                arrow.style.transform = 'scale(1)';
+            }, 500);
+        }, 2000);
+
+        // Pro tip animation
+        const proTip = document.querySelector('.pro-tip');
+        proTip.addEventListener('mouseenter', () => {
+            proTip.style.transform = 'scale(1.02)';
+            proTip.style.boxShadow = '0 15px 30px rgba(155, 89, 182, 0.3)';
+        });
+
+        proTip.addEventListener('mouseleave', () => {
+            proTip.style.transform = 'scale(1)';
+            proTip.style.boxShadow = 'none';
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

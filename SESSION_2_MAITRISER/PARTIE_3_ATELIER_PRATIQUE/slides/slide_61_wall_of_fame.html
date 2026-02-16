@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wall of Fame - Les Prompts d'Excellence</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Particules dorées */
+        .golden-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .gold-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #FFD93D;
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: crownDrop 0.8s ease-out forwards;
+        }
+
+        @keyframes crownDrop {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .crown-icon {
+            font-size: 4rem;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5) drop-shadow(0 0 20px #FFD93D); }
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #FFD93D, #FF6B00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hall of Fame */
+        .hall-of-fame {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        /* Prompt card */
+        .fame-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: riseUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes riseUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Podium effect */
+        .fame-card:nth-child(1) {
+            grid-column: 2;
+            animation-delay: 0.2s;
+            border: 3px solid #FFD93D;
+            transform: scale(1.1);
+            z-index: 3;
+        }
+
+        .fame-card:nth-child(2) {
+            grid-column: 1;
+            grid-row: 1;
+            animation-delay: 0.4s;
+            border: 2px solid #C0C0C0;
+            z-index: 2;
+        }
+
+        .fame-card:nth-child(3) {
+            grid-column: 3;
+            grid-row: 1;
+            animation-delay: 0.6s;
+            border: 2px solid #CD7F32;
+            z-index: 2;
+        }
+
+        .fame-card:nth-child(n+4) {
+            animation-delay: 0.8s;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .fame-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .fame-card:nth-child(1):hover {
+            transform: scale(1.15) translateY(-10px);
+        }
+
+        /* Médaille */
+        .medal {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            width: 60px;
+            height: 60px;
+            background: #FFD93D;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0A2540;
+            box-shadow: 0 5px 15px rgba(255, 217, 61, 0.5);
+            animation: swing 3s ease-in-out infinite;
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .fame-card:nth-child(2) .medal {
+            background: #C0C0C0;
+            box-shadow: 0 5px 15px rgba(192, 192, 192, 0.5);
+        }
+
+        .fame-card:nth-child(3) .medal {
+            background: #CD7F32;
+            box-shadow: 0 5px 15px rgba(205, 127, 50, 0.5);
+        }
+
+        .fame-card:nth-child(n+4) .medal {
+            display: none;
+        }
+
+        /* Contenu */
+        .fame-category {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .fame-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 15px;
+        }
+
+        .prompt-preview {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .prompt-preview::after {
+            content: '...';
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0 5px;
+        }
+
+        .impact-metric {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .metric-icon {
+            font-size: 1.5rem;
+        }
+
+        .metric-value {
+            color: #FFD93D;
+        }
+
+        /* Footer tips */
+        .tips-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(78, 205, 196, 0.1);
+            border-radius: 20px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 1.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .tip-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4ECDC4;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hall-of-fame {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .fame-card:nth-child(1) {
+                grid-column: 1;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules dorées -->
+    <div class="golden-particles" id="goldenParticles"></div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="crown-icon">👑</div>
+            <h1 class="main-title">WALL OF FAME</h1>
+        </div>
+
+        <!-- Hall of Fame -->
+        <div class="hall-of-fame">
+            <!-- 1er place -->
+            <div class="fame-card">
+                <div class="medal">1</div>
+                <div class="fame-category">🏆 Performance Commerciale</div>
+                <h3 class="fame-title">Analyse prédictive des ventes</h3>
+                <div class="prompt-preview">
+                    R: Tu es un expert en data science spécialisé en retail avec 15 ans d'expérience...
+                    C: Notre entreprise fait face à des variations saisonnières importantes...
+                    I: Crée un modèle prédictif pour anticiper les ventes des 3 prochains mois...
+                </div>
+                <div class="impact-metric">
+                    <span class="metric-icon">📈</span>
+                    <span>Impact: <span class="metric-value">+23% précision</span></span>
+                </div>
+            </div>
+
+            <!-- 2ème place -->
+            <div class="fame-card">
+                <div class="medal">2</div>
+                <div class="fame-category">🥈 Efficacité Opérationnelle</div>
+                <h3 class="fame-title">Optimisation process supply chain</h3>
+                <div class="prompt-preview">
+                    R: Tu es un consultant senior en supply chain et lean management...
+                    C: Nous gérons 500 références produits avec des délais variables...
+                    I: Propose une refonte complète de notre processus logistique...
+                </div>
+                <div class="impact-metric">
+                    <span class="metric-icon">⏱️</span>
+                    <span>Gain: <span class="metric-value">-35% délais</span></span>
+                </div>
+            </div>
+
+            <!-- 3ème place -->
+            <div class="fame-card">
+                <div class="medal">3</div>
+                <div class="fame-category">🥉 Innovation RH</div>
+                <h3 class="fame-title">Programme onboarding digital</h3>
+                <div class="prompt-preview">
+                    R: Tu es un expert en transformation RH et expérience employé...
+                    C: 200 nouveaux collaborateurs par an, taux de turnover à 18%...
+                    I: Conçois un parcours d'onboarding digital personnalisé...
+                </div>
+                <div class="impact-metric">
+                    <span class="metric-icon">💪</span>
+                    <span>Résultat: <span class="metric-value">+42% rétention</span></span>
+                </div>
+            </div>
+
+            <!-- Mentions honorables -->
+            <div class="fame-card">
+                <div class="fame-category">🌟 Marketing Digital</div>
+                <h3 class="fame-title">Stratégie content B2B</h3>
+                <div class="prompt-preview">
+                    R: Tu es un stratège content marketing B2B...
+                    C: Secteur fintech, audience CFO/CDO...
+                </div>
+                <div class="impact-metric">
+                    <span class="metric-icon">🎯</span>
+                    <span>ROI: <span class="metric-value">x3.5</span></span>
+                </div>
+            </div>
+
+            <div class="fame-card">
+                <div class="fame-category">🌟 Finance</div>
+                <h3 class="fame-title">Dashboard CFO temps réel</h3>
+                <div class="prompt-preview">
+                    R: Tu es un expert BI spécialisé finance...
+                    C: Consolidation de 12 filiales...
+                </div>
+                <div class="impact-metric">
+                    <span class="metric-icon">⚡</span>
+                    <span>Speed: <span class="metric-value">-80% reporting</span></span>
+                </div>
+            </div>
+
+            <div class="fame-card">
+                <div class="fame-category">🌟 Service Client</div>
+                <h3 class="fame-title">Chatbot intelligent</h3>
+                <div class="prompt-preview">
+                    R: Tu es un architecte conversationnel...
+                    C: 10K tickets/mois, satisfaction 72%...
+                </div>
+                <div class="impact-metric">
+                    <span class="metric-icon">😊</span>
+                    <span>NPS: <span class="metric-value">+25 points</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer tips -->
+        <div class="tips-footer">
+            <p class="tip-text">
+                💡 Le secret ? Des prompts ULTRA-SPÉCIFIQUES avec des métriques CLAIRES !
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Créer les particules dorées
+        function createGoldenParticles() {
+            const container = document.getElementById('goldenParticles');
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'gold-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                container.appendChild(particle);
+                
+                particle.animate([
+                    {
+                        transform: 'translateY(0) scale(1)',
+                        opacity: 0.6
+                    },
+                    {
+                        transform: `translateY(-${50 + Math.random() * 100}px) scale(${0.5 + Math.random() * 0.5})`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 3000 + Math.random() * 2000,
+                    iterations: Infinity,
+                    delay: Math.random() * 3000
+                });
+            }
+        }
+
+        createGoldenParticles();
+
+        // Effet de brillance sur les médailles
+        const medals = document.querySelectorAll('.medal');
+        medals.forEach((medal, index) => {
+            setInterval(() => {
+                medal.style.transform = 'rotate(-5deg) scale(1.2)';
+                medal.style.filter = 'brightness(1.5)';
+                
+                setTimeout(() => {
+                    medal.style.transform = 'rotate(5deg) scale(1)';
+                    medal.style.filter = 'brightness(1)';
+                }, 500);
+            }, 2000 + index * 500);
+        });
+
+        // Animation des cartes au survol
+        const cards = document.querySelectorAll('.fame-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Créer des étoiles
+                for (let i = 0; i < 5; i++) {
+                    createStar(card);
+                }
+            });
+        });
+
+        function createStar(card) {
+            const star = document.createElement('div');
+            star.textContent = '⭐';
+            star.style.position = 'absolute';
+            star.style.fontSize = '20px';
+            star.style.pointerEvents = 'none';
+            
+            const rect = card.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            star.style.left = x + 'px';
+            star.style.top = y + 'px';
+            
+            card.appendChild(star);
+            
+            star.animate([
+                {
+                    transform: 'translate(-50%, -50%) scale(0) rotate(0deg)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(-50%, -150%) scale(1) rotate(360deg)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1500,
+                easing: 'ease-out'
+            }).onfinish = () => star.remove();
+        }
+
+        // Effet de pulsation sur les valeurs d'impact
+        const metricValues = document.querySelectorAll('.metric-value');
+        metricValues.forEach((value, index) => {
+            value.style.animation = `pulse 2s ease-in-out ${index * 0.2}s infinite`;
+        });
+
+        // Animation continue de la couronne
+        const crown = document.querySelector('.crown-icon');
+        let rotation = 0;
+        setInterval(() => {
+            rotation += 5;
+            crown.style.transform = `rotate(${rotation}deg)`;
+        }, 100);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

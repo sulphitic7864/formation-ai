@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les 3 Piliers à Retenir</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal adapté 16:9 */
+        .main-container {
+            width: 64vw;
+            max-width: calc(64vh * 16 / 9);
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Titre principal */
+        h1 {
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-2vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        .subtitle {
+            font-size: clamp(1.2rem, 2vw, 1.6rem);
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 6vh;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Container des 3 piliers */
+        .pillars-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        /* Pilier individuel */
+        .pillar {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2vh;
+            padding: 3vh 2vw;
+            position: relative;
+            /* overflow: hidden; */
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .pillar:nth-child(1) { 
+            animation-delay: 0.5s;
+            border-color: rgba(78, 205, 196, 0.3);
+        }
+        .pillar:nth-child(2) { 
+            animation-delay: 0.7s;
+            border-color: rgba(255, 217, 61, 0.3);
+        }
+        .pillar:nth-child(3) { 
+            animation-delay: 0.9s;
+            border-color: rgba(255, 107, 0, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pillar:hover {
+            transform: translateY(-1vh);
+            box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.3);
+        }
+
+        /* Numéro du pilier */
+        .pillar-number {
+            position: absolute;
+            top: -3vh;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6vh;
+            height: 6vh;
+            background: linear-gradient(135deg, #FF6B00, #FFD93D);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.5rem, 2.5vh, 2rem);
+            font-weight: 800;
+            color: #0A2540;
+            box-shadow: 0 0.5vh 2vh rgba(255, 107, 0, 0.5);
+        }
+
+        /* Icône du pilier */
+        .pillar-icon {
+            font-size: clamp(3rem, 4vh, 4rem);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .pillar:nth-child(1) .pillar-icon { 
+            animation-delay: 0.8s;
+            color: #4ECDC4;
+        }
+        .pillar:nth-child(2) .pillar-icon { 
+            animation-delay: 1s;
+            color: #FFD93D;
+        }
+        .pillar:nth-child(3) .pillar-icon { 
+            animation-delay: 1.2s;
+            color: #FF6B00;
+        }
+
+        /* Titre du pilier */
+        .pillar-title {
+            font-size: clamp(1.4rem, 2vh, 1.8rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* Description du pilier */
+        .pillar-desc {
+            font-size: clamp(1rem, 1.5vh, 1.2rem);
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2.5vh;
+        }
+
+        /* Point clé */
+        .pillar-key {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1.5vh;
+            padding: 1.5vh;
+            font-size: clamp(0.9rem, 1.3vh, 1.1rem);
+            font-weight: 600;
+        }
+
+        .pillar:nth-child(1) .pillar-key { color: #4ECDC4; }
+        .pillar:nth-child(2) .pillar-key { color: #FFD93D; }
+        .pillar:nth-child(3) .pillar-key { color: #FF6B00; }
+
+        /* Message de conclusion */
+        .conclusion-message {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 2vh;
+            padding: 3vh;
+            font-size: clamp(1.2rem, 2vh, 1.5rem);
+            font-weight: 600;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.5s forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .pillars-container {
+                grid-template-columns: 1fr;
+                gap: 4vh;
+            }
+            
+            .pillar {
+                max-width: 43vw;
+                margin: 0 auto;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1>Les <span class="highlight">3 concepts</span> à retenir</h1>
+        <p class="subtitle">45 minutes résumées en 3 piliers essentiels</p>
+
+        <!-- Les 3 piliers -->
+        <div class="pillars-container">
+            <!-- Pilier 1 : Attention -->
+            <div class="pillar">
+                <div class="pillar-number">1</div>
+                <div class="pillar-icon">🔍</div>
+                <h2 class="pillar-title">L'Attention</h2>
+                <p class="pillar-desc">
+                    L'IA ne "comprend" pas.<br>
+                    Elle analyse avec 96 projecteurs<br>
+                    qui éclairent chaque angle.
+                </p>
+                <div class="pillar-key">
+                    💡 Pas de magie, des maths
+                </div>
+            </div>
+
+            <!-- Pilier 2 : Température -->
+            <div class="pillar">
+                <div class="pillar-number">2</div>
+                <div class="pillar-icon">🎛️</div>
+                <h2 class="pillar-title">La Température</h2>
+                <p class="pillar-desc">
+                    Vous contrôlez la créativité.<br>
+                    Bas = Précis (Finance)<br>
+                    Haut = Créatif (Innovation)
+                </p>
+                <div class="pillar-key">
+                    🌡️ C'est VOTRE thermostat
+                </div>
+            </div>
+
+            <!-- Pilier 3 : ROI -->
+            <div class="pillar">
+                <div class="pillar-number">3</div>
+                <div class="pillar-icon">📈</div>
+                <h2 class="pillar-title">Le ROI</h2>
+                <p class="pillar-desc">
+                    Faible effort, fort impact.<br>
+                    1.3M€ de valeur prouvée.<br>
+                    Sans code, juste des prompts.
+                </p>
+                <div class="pillar-key">
+                    🎯 Le Saint Graal du business
+                </div>
+            </div>
+        </div>
+
+        <!-- Message de conclusion -->
+        <div class="conclusion-message">
+            <p>Maintenant, vous savez COMMENT ça marche et POURQUOI ça vaut le coup.</p>
+        </div>
+    </div>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

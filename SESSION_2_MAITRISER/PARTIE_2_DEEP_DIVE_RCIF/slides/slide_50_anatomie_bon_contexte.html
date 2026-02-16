@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomie d'un Bon Contexte : Les 5 Éléments</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        /* Titre */
+        .title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .title-highlight {
+            color: #FFD93D;
+        }
+
+        /* Grille des 5 éléments */
+        .elements-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        /* Carte élément */
+        .element-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUp 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .element-card:nth-child(1) {
+            animation-delay: 0.1s;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .element-card:nth-child(2) {
+            animation-delay: 0.2s;
+            border: 2px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .element-card:nth-child(3) {
+            animation-delay: 0.3s;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .element-card:nth-child(4) {
+            animation-delay: 0.4s;
+            border: 2px solid rgba(155, 89, 182, 0.3);
+        }
+
+        .element-card:nth-child(5) {
+            animation-delay: 0.5s;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .element-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Numéro de l'élément */
+        .element-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Question de l'élément */
+        .element-question {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: #FFD93D;
+        }
+
+        /* Titre de l'élément */
+        .element-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Exemples */
+        .element-examples {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        .good-example {
+            color: #4ECDC4;
+            font-weight: 500;
+        }
+
+        .bad-example {
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: line-through;
+        }
+
+        /* Exemple concret */
+        .concrete-example {
+            background: linear-gradient(135deg, rgba(255, 217, 61, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1s forwards;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleY(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        .example-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .example-label {
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bad-label {
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+        }
+
+        .good-label {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+        }
+
+        .example-text {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .context-highlight {
+            background: rgba(255, 217, 61, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Flèche de transformation */
+        .transform-arrow {
+            font-size: 2rem;
+            color: #FFD93D;
+            text-align: center;
+            margin: 20px 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Particules contextuelles */
+        .context-sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #FFD93D;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .elements-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .elements-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .element-question { font-size: 1.5rem; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">
+            Les <span class="title-highlight">5 éléments</span> d'un contexte PUISSANT
+        </h1>
+
+        <!-- Grille des 5 éléments -->
+        <div class="elements-grid">
+            <!-- 1. QUI -->
+            <div class="element-card">
+                <div class="element-number">1</div>
+                <div class="element-question">QUI</div>
+                <h3 class="element-title">Votre entreprise</h3>
+                <div class="element-examples">
+                    <div class="good-example">✓ PME de 50M€</div>
+                    <div class="bad-example">✗ Entreprise</div>
+                </div>
+            </div>
+
+            <!-- 2. QUOI -->
+            <div class="element-card">
+                <div class="element-number">2</div>
+                <div class="element-question">QUOI</div>
+                <h3 class="element-title">Secteur/Domaine</h3>
+                <div class="element-examples">
+                    <div class="good-example">✓ Retail mode premium</div>
+                    <div class="bad-example">✗ Commerce</div>
+                </div>
+            </div>
+
+            <!-- 3. OÙ -->
+            <div class="element-card">
+                <div class="element-number">3</div>
+                <div class="element-question">OÙ</div>
+                <h3 class="element-title">Géographie</h3>
+                <div class="element-examples">
+                    <div class="good-example">✓ France, 15 boutiques Paris</div>
+                    <div class="bad-example">✗ France</div>
+                </div>
+            </div>
+
+            <!-- 4. QUAND -->
+            <div class="element-card">
+                <div class="element-number">4</div>
+                <div class="element-question">QUAND</div>
+                <h3 class="element-title">Temporalité</h3>
+                <div class="element-examples">
+                    <div class="good-example">✓ Clôture dans 2 mois</div>
+                    <div class="bad-example">✗ Bientôt</div>
+                </div>
+            </div>
+
+            <!-- 5. POURQUOI -->
+            <div class="element-card">
+                <div class="element-number">5</div>
+                <div class="element-question">POURQUOI</div>
+                <h3 class="element-title">L'enjeu</h3>
+                <div class="element-examples">
+                    <div class="good-example">✓ -30% CA, concurrent agressif</div>
+                    <div class="bad-example">✗ Difficultés</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exemple concret -->
+        <div class="concrete-example">
+            <div class="example-header">
+                <div class="example-label bad-label">MAUVAIS</div>
+            </div>
+            <div class="example-text">
+                "J'ai un problème de ventes"
+            </div>
+
+            <div class="transform-arrow">⬇️</div>
+
+            <div class="example-header">
+                <div class="example-label good-label">EXCELLENT</div>
+            </div>
+            <div class="example-text">
+                "Je dirige une <span class="context-highlight">chaîne de 15 restaurants fast-casual à Paris</span>,<br>
+                <span class="context-highlight">CA 8M€</span>, croissance stoppée depuis <span class="context-highlight">6 mois</span>,<br>
+                nouveau concurrent <span class="context-highlight">Uber Eats a pris 20% de parts de marché</span>,<br>
+                mes marges fondent (<span class="context-highlight">15% → 8%</span>),<br>
+                j'ai <span class="context-highlight">2 mois pour présenter un plan au board</span>."
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animation des cartes au survol
+        const elementCards = document.querySelectorAll('.element-card');
+        elementCards.forEach((card, index) => {
+            card.addEventListener('mouseenter', () => {
+                // Créer des particules selon la couleur de la carte
+                const colors = ['#FF6B00', '#FFD93D', '#4ECDC4', '#9B59B6', '#FF6B00'];
+                for (let i = 0; i < 8; i++) {
+                    createCardSparkle(card, colors[index]);
+                }
+                
+                // Animer la question
+                const question = card.querySelector('.element-question');
+                question.style.transform = 'scale(1.2)';
+                question.style.textShadow = '0 0 20px rgba(255, 217, 61, 0.8)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                const question = card.querySelector('.element-question');
+                question.style.transform = 'scale(1)';
+                question.style.textShadow = 'none';
+            });
+        });
+
+        function createCardSparkle(card, color) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'context-sparkle';
+            sparkle.style.background = color;
+            
+            const rect = card.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            
+            card.appendChild(sparkle);
+            
+            sparkle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -80px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => sparkle.remove();
+        }
+
+        // Animation séquentielle des éléments
+        let currentElement = 0;
+        setInterval(() => {
+            elementCards.forEach((card, index) => {
+                const number = card.querySelector('.element-number');
+                if (index === currentElement) {
+                    number.style.background = '#FFD93D';
+                    number.style.color = '#0A2540';
+                    number.style.transform = 'scale(1.2)';
+                } else {
+                    number.style.background = 'rgba(255, 255, 255, 0.1)';
+                    number.style.color = '#FFFFFF';
+                    number.style.transform = 'scale(1)';
+                }
+            });
+            currentElement = (currentElement + 1) % 5;
+        }, 1000);
+
+        // Effet de surbrillance sur les highlights
+        const highlights = document.querySelectorAll('.context-highlight');
+        highlights.forEach((highlight, index) => {
+            setTimeout(() => {
+                highlight.style.transition = 'all 0.3s ease';
+                setInterval(() => {
+                    highlight.style.background = 'rgba(255, 217, 61, 0.4)';
+                    highlight.style.transform = 'scale(1.05)';
+                    
+                    setTimeout(() => {
+                        highlight.style.background = 'rgba(255, 217, 61, 0.2)';
+                        highlight.style.transform = 'scale(1)';
+                    }, 500);
+                }, 3000 + (index * 200));
+            }, 1500 + (index * 100));
+        });
+
+        // Animation de l'exemple concret
+        const concreteExample = document.querySelector('.concrete-example');
+        concreteExample.addEventListener('mouseenter', () => {
+            // Créer un effet de brillance
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            concreteExample.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 1000,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

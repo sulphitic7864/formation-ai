@@ -1,0 +1,120 @@
+/* RÉFÉRENCE CSS - NOUVELLES DIMENSIONS RÉDUITES */
+/* À appliquer à toutes les slides pour résoudre le problème de zoom à 67% */
+
+/* Container principal */
+.main-container {
+    max-width: 900px; /* Réduit de 1200px */
+    width: 100%;
+    padding: 0 40px; /* Réduit de 60px */
+}
+
+/* Typographie principale */
+h1, .main-title {
+    font-size: 2.5rem; /* Réduit de 3.5rem */
+    font-weight: 700;
+}
+
+h2, .section-title {
+    font-size: 2rem; /* Réduit de 2.8rem */
+    font-weight: 700;
+}
+
+h3, .subsection-title {
+    font-size: 1.5rem; /* Réduit de 2rem */
+    font-weight: 600;
+}
+
+.subtitle {
+    font-size: 1.2rem; /* Réduit de 1.5rem */
+}
+
+.text-normal, p {
+    font-size: 1rem; /* Réduit de 1.2rem */
+    line-height: 1.6;
+}
+
+.text-small {
+    font-size: 0.9rem; /* Réduit de 1rem */
+}
+
+/* Icônes principales */
+.icon-large {
+    font-size: 5rem; /* Réduit de 8rem */
+}
+
+.icon-medium {
+    font-size: 3rem; /* Réduit de 4rem */
+}
+
+.icon-small {
+    font-size: 2rem; /* Réduit de 3rem */
+}
+
+/* Espacement vertical */
+.mb-large {
+    margin-bottom: 40px; /* Réduit de 60px */
+}
+
+.mb-medium {
+    margin-bottom: 30px; /* Réduit de 40px */
+}
+
+.mb-small {
+    margin-bottom: 20px; /* Réduit de 30px */
+}
+
+/* Cards et conteneurs */
+.card {
+    padding: 30px; /* Réduit de 40px */
+    border-radius: 20px;
+}
+
+.card-small {
+    padding: 20px; /* Réduit de 30px */
+    border-radius: 15px;
+}
+
+/* Boutons */
+.button-large {
+    padding: 15px 40px; /* Réduit de 20px 60px */
+    font-size: 1.2rem; /* Réduit de 1.5rem */
+}
+
+.button-normal {
+    padding: 12px 30px; /* Réduit de 15px 40px */
+    font-size: 1rem; /* Réduit de 1.2rem */
+}
+
+/* Grilles responsives */
+@media (max-width: 1024px) {
+    .main-container {
+        max-width: 90%;
+        padding: 0 30px;
+    }
+    
+    h1, .main-title {
+        font-size: 2rem;
+    }
+    
+    h2, .section-title {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-container {
+        padding: 0 20px;
+    }
+    
+    h1, .main-title {
+        font-size: 1.8rem;
+    }
+    
+    h2, .section-title {
+        font-size: 1.5rem;
+    }
+    
+    .text-normal, p {
+        font-size: 0.95rem;
+    }
+}

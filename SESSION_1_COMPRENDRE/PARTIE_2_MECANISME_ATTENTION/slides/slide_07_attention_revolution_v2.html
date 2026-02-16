@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2017 : La Révolution "Attention is All You Need"</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Effet de particules révolutionnaires */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 0.2vw;
+            height: 2vh;
+            background: linear-gradient(to bottom, #FF6B00, transparent);
+            opacity: 0;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(80vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Badge année responsive */
+        .year-2017 {
+            font-size: clamp(3.2rem, 6.5vw, 5.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #FF6B00, #FF8533);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: zoomIn 1s ease-out forwards;
+            position: relative;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .year-2017::after {
+            content: '⚡';
+            position: absolute;
+            top: -2vh;
+            right: -4vw;
+            font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+            animation: flash 2s ease-in-out infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Paper container responsive */
+        .paper-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 0.2vw solid rgba(255, 107, 0, 0.3);
+            border-radius: 2vw;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 0.5s forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(5vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .paper-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 107, 0, 0.1), transparent);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        /* Titre du paper responsive */
+        h1 {
+            font-size: clamp(0.85rem, 1.4vw, 1.3rem);
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .attention-word {
+            color: #FF6B00;
+            display: inline-block;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 1vw rgba(255, 107, 0, 0.5); }
+            50% { text-shadow: 0 0 3vw rgba(255, 107, 0, 0.8); }
+        }
+
+        /* Auteurs responsive */
+        .authors {
+            font-size: clamp(1rem, 1.8vw, 1.5rem);
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .google-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5vh 1.5vw;
+            border-radius: 2vw;
+            font-size: clamp(0.8rem, 1.3vw, 1.1rem);
+            margin-left: 1vw;
+        }
+
+        /* Image du papier */
+        .paper-image {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 1vw;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            animation: slideInLeft 0.8s ease-out 0.2s forwards;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-2vw);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .paper-icon {
+            font-size: clamp(2rem, 3vw, 2.5rem);
+            opacity: 0.8;
+        }
+
+        .paper-preview {
+            flex: 1;
+            text-align: left;
+        }
+
+        .paper-header {
+            font-size: clamp(0.6rem, 1vw, 0.8rem);
+            color: #FF6B00;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .paper-title-mini {
+            font-size: clamp(0.75rem, 1.2vw, 1rem);
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 3px;
+        }
+
+        .paper-authors-mini {
+            font-size: clamp(0.6rem, 0.9vw, 0.75rem);
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.2;
+        }
+
+        /* L'idée révolutionnaire */
+        .revolution-idea {
+            width: 100%;
+            max-width: 72vw;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.5s forwards;
+        }
+
+        .idea-title {
+            font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+            color: #FF6B00;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Comparaison avant/après responsive */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 30px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .before, .after {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 2vw;
+            padding: 3vh 2.5vw;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideIn 0.8s ease-out forwards;
+            min-height: 24vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .before {
+            animation-delay: 2s;
+            border: 0.2vw solid rgba(255, 255, 255, 0.1);
+        }
+
+        .after {
+            animation-delay: 2.5s;
+            border: 0.2vw solid #FF6B00;
+            box-shadow: 0 0 3vw rgba(255, 107, 0, 0.2);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-3vw);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .comparison-title {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .before .comparison-title {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .after .comparison-title {
+            color: #FF6B00;
+        }
+
+        /* Visualisation des approches responsive */
+        .approach-visual {
+            height: 12vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2vh 0;
+        }
+
+        /* Ancien : lecture séquentielle */
+        .sequential-dots {
+            display: flex;
+            gap: 1vw;
+        }
+
+        .dot {
+            width: clamp(1.2rem, 2vw, 1.8rem);
+            height: clamp(1.2rem, 2vw, 1.8rem);
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            opacity: 0;
+            animation: fadeInDot 0.3s ease-out forwards;
+        }
+
+        .dot:nth-child(1) { animation-delay: 2.2s; }
+        .dot:nth-child(2) { animation-delay: 2.4s; }
+        .dot:nth-child(3) { animation-delay: 2.6s; }
+        .dot:nth-child(4) { animation-delay: 2.8s; }
+        .dot:nth-child(5) { animation-delay: 3s; }
+
+        @keyframes fadeInDot {
+            to { opacity: 1; }
+        }
+
+        /* Nouveau : attention globale responsive */
+        .attention-network {
+            position: relative;
+            width: 13vw;
+            height: 13vh;
+            min-width: 120px;
+            min-height: 120px;
+        }
+
+        .network-node {
+            position: absolute;
+            width: clamp(1.5rem, 2.5vw, 2.2rem);
+            height: clamp(1.5rem, 2.5vw, 2.2rem);
+            background: #FF6B00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.7rem, 1.2vw, 1rem);
+            color: #0A2540;
+            font-weight: 700;
+        }
+
+        .network-node:nth-child(1) { top: 10%; left: 50%; transform: translateX(-50%); }
+        .network-node:nth-child(2) { top: 30%; right: 10%; }
+        .network-node:nth-child(3) { bottom: 30%; right: 10%; }
+        .network-node:nth-child(4) { bottom: 10%; left: 50%; transform: translateX(-50%); }
+        .network-node:nth-child(5) { bottom: 30%; left: 10%; }
+        .network-node:nth-child(6) { top: 30%; left: 10%; }
+
+        .network-line {
+            position: absolute;
+            background: rgba(255, 107, 0, 0.3);
+            height: 0.1vw;
+            transform-origin: left center;
+            opacity: 0;
+            animation: showLine 0.5s ease-out forwards;
+        }
+
+        /* Arrow responsive */
+        .vs-arrow {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            color: #FF6B00;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 2.3s forwards;
+        }
+
+        /* Description responsive */
+        .approach-description {
+            font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+        }
+
+        /* Citation responsive */
+        .quote {
+            margin-top: 0;
+            margin-bottom: 2rem;
+            padding: 1.2vh 2vw;
+            background: rgba(255, 107, 0, 0.1);
+            border-left: 0.4vw solid #FF6B00;
+            border-radius: 0 1.5vw 1.5vw 0;
+            font-style: italic;
+            font-size: clamp(0.95rem, 1.5vw, 1.3rem);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 3.5s forwards;
+            max-width: 80vw;
+            margin-left: auto;
+            margin-right: auto;
+            align-self: stretch;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Media queries pour très grandes résolutions */
+        @media (min-width: 2560px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        }
+
+        /* Ajustements pour écrans 4:3 */
+        @media (max-aspect-ratio: 4/3) {
+            .comparison {
+                gap: 20px;
+            }
+            .before, .after {
+                min-height: 20vh;
+            }
+        }
+
+        /* Ajustement pour petits écrans (présentation sur laptop) */
+        @media (max-height: 800px) {
+            .year-2017 {
+                margin-bottom: 20px;
+            }
+            .paper-container {
+                padding: 2.5vh 3vw;
+                margin-bottom: 25px;
+            }
+            .before, .after {
+                padding: 2.5vh 2vw;
+                min-height: 20vh;
+            }
+        }
+
+        /* Mode portrait (exceptionnel) */
+        @media (max-aspect-ratio: 1/1) {
+            .comparison {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr auto 1fr;
+                gap: 2vh;
+            }
+            .vs-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules -->
+    <div class="particles" id="particles"></div>
+
+    <div class="slide-container">
+        <!-- Année révolutionnaire -->
+        <div class="year-2017">2017</div>
+
+        <!-- Le paper -->
+        <div class="paper-container">
+            <!-- Image du papier -->
+            <div class="paper-image">
+                <div class="paper-icon">📄</div>
+                <div class="paper-preview">
+                    <div class="paper-header">NIPS 2017</div>
+                    <div class="paper-title-mini">Attention Is All You Need</div>
+                    <div class="paper-authors-mini">Vaswani • Shazeer • Parmar • Uszkoreit<br>Jones • Gomez • Kaiser • Polosukhin</div>
+                </div>
+            </div>
+            
+            <h1>"<span class="attention-word">Attention</span> is All You Need"</h1>
+            <div class="authors">
+                Vaswani et al. <span class="google-badge">Google Research</span>
+            </div>
+        </div>
+
+        <!-- L'idée révolutionnaire -->
+        <div class="revolution-idea">
+            <div class="idea-title">💡 L'idée qui change tout</div>
+            
+            <div class="comparison">
+                <!-- Avant -->
+                <div class="before">
+                    <div class="comparison-title">AVANT</div>
+                    <div class="approach-visual">
+                        <div class="sequential-dots">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+                    <div class="approach-description">
+                        Lecture mot par mot<br>
+                        Séquentielle, lente<br>
+                        Contexte limité
+                    </div>
+                </div>
+
+                <!-- VS -->
+                <div class="vs-arrow">→</div>
+
+                <!-- Après -->
+                <div class="after">
+                    <div class="comparison-title">APRÈS</div>
+                    <div class="approach-visual">
+                        <div class="attention-network" id="network">
+                            <div class="network-node">1</div>
+                            <div class="network-node">2</div>
+                            <div class="network-node">3</div>
+                            <div class="network-node">4</div>
+                            <div class="network-node">5</div>
+                            <div class="network-node">6</div>
+                        </div>
+                    </div>
+                    <div class="approach-description">
+                        Tous les mots simultanément<br>
+                        Connexions multiples<br>
+                        Contexte global !
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Citation -->
+        <div class="quote">
+            "Chaque mot peut maintenant 'faire attention' à tous les autres mots"
+        </div>
+    </div>
+
+    <script>
+        // Générer des particules
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 3 + 's';
+            particle.style.animationDuration = (3 + Math.random() * 2) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Créer les connexions du réseau d'attention
+        const network = document.getElementById('network');
+        const nodes = network.querySelectorAll('.network-node');
+        
+        setTimeout(() => {
+            // Créer des lignes entre tous les nœuds
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const line = document.createElement('div');
+                    line.className = 'network-line';
+                    
+                    const rect1 = nodes[i].getBoundingClientRect();
+                    const rect2 = nodes[j].getBoundingClientRect();
+                    const containerRect = network.getBoundingClientRect();
+                    
+                    const x1 = rect1.left - containerRect.left + rect1.width / 2;
+                    const y1 = rect1.top - containerRect.top + rect1.height / 2;
+                    const x2 = rect2.left - containerRect.left + rect2.width / 2;
+                    const y2 = rect2.top - containerRect.top + rect2.height / 2;
+                    
+                    const distance = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                    const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                    
+                    line.style.width = distance + 'px';
+                    line.style.left = x1 + 'px';
+                    line.style.top = y1 + 'px';
+                    line.style.transform = `rotate(${angle}deg)`;
+                    line.style.animationDelay = (3 + (i + j) * 0.1) + 's';
+                    
+                    network.appendChild(line);
+                }
+            }
+        }, 2500);
+
+        // Animation continue du réseau
+        setInterval(() => {
+            const lines = network.querySelectorAll('.network-line');
+            lines.forEach((line, index) => {
+                line.style.opacity = Math.random() > 0.3 ? '1' : '0.3';
+            });
+        }, 1000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

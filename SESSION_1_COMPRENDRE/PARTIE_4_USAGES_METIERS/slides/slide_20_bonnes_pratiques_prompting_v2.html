@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Secrets du Prompting Efficace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
+        .slide-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 4vw, 4rem);
+            font-weight: 700;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        /* Container des pratiques - Grid horizontal optimisé */
+        .practices-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Section */
+        .practice-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 0.1vw solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5vh;
+            padding: 15px 20px;
+            opacity: 0;
+            animation: slideUp 0.6s ease-out forwards;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .practice-section:nth-child(1) { animation-delay: 0.3s; }
+        .practice-section:nth-child(2) { animation-delay: 0.5s; }
+        .practice-section:nth-child(3) { animation-delay: 0.7s; }
+        .practice-section:nth-child(4) { animation-delay: 0.9s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(3vh);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .practice-section:hover {
+            transform: translateY(-0.5vh);
+            border-color: rgba(255, 107, 0, 0.3);
+            background: rgba(255, 107, 0, 0.03);
+        }
+
+        /* Titre de section */
+        .section-title {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 600;
+            margin-bottom: 1.5vh;
+            display: flex;
+            align-items: center;
+            gap: 1vw;
+        }
+
+        .section-icon {
+            font-size: clamp(1.5rem, 2.5vw, 2rem);
+        }
+
+        /* Contenu scrollable si nécessaire */
+        .section-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 1vw;
+        }
+
+        /* Points clés */
+        .key-points {
+            list-style: none;
+        }
+
+        .key-point {
+            margin-bottom: 1vh;
+            padding-left: 2vw;
+            position: relative;
+            font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .key-point::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #FF6B00;
+            font-weight: 600;
+        }
+
+        /* Exemples */
+        .example-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0.8vh;
+            padding: 1vh 1vw;
+            margin-top: 1vh;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(0.75rem, 1.2vw, 1rem);
+            line-height: 1.4;
+        }
+
+        .good { 
+            border-left: 0.3vw solid #4ECDC4; 
+        }
+
+        .bad { 
+            border-left: 0.3vw solid #FF4444; 
+        }
+
+        /* Labels bon/mauvais */
+        .label {
+            font-size: clamp(0.7rem, 1vw, 0.9rem);
+            font-weight: 600;
+            margin-bottom: 0.5vh;
+            text-transform: uppercase;
+        }
+
+        .label-good { color: #4ECDC4; }
+        .label-bad { color: #FF4444; }
+
+        /* Message important - Pleine largeur en bas */
+        .important-note {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(255, 107, 0, 0.05));
+            border: 0.2vw solid rgba(255, 107, 0, 0.3);
+            border-radius: 1.5vh;
+            padding: 2vh 3vw;
+            text-align: center;
+            opacity: 0;
+            animation: pulseIn 0.8s ease-out 1.2s forwards;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes pulseIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            80% {
+                transform: scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .important-note p {
+            font-size: clamp(1rem, 1.8vw, 1.5rem);
+            line-height: 1.6;
+        }
+
+        /* Visualisation coût/contexte */
+        .cost-visual {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin-top: 1.5vh;
+            padding: 1.5vh;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 1vh;
+        }
+
+        .context-size {
+            text-align: center;
+        }
+
+        .size-label {
+            font-size: clamp(0.7rem, 1.1vw, 0.9rem);
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 0.5vh;
+        }
+
+        .size-value {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 700;
+        }
+
+        .arrow {
+            font-size: clamp(1.5rem, 2.5vw, 2rem);
+            color: #FF6B00;
+        }
+
+        /* Tokens statiques pour décoration */
+        .token-decoration {
+            position: absolute;
+            width: 6vw;
+            height: 2.5vh;
+            background: rgba(255, 107, 0, 0.05);
+            border: 0.1vw solid rgba(255, 107, 0, 0.2);
+            border-radius: 2vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.6rem, 1vw, 0.8rem);
+            font-weight: 600;
+            color: #FF6B00;
+            opacity: 0.3;
+        }
+
+        /* Scrollbar personnalisée */
+        .section-content::-webkit-scrollbar {
+            width: 0.5vw;
+        }
+
+        .section-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.21vw;
+        }
+
+        .section-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 0, 0.3);
+            border-radius: 0.21vw;
+        }
+
+        .section-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 107, 0, 0.5);
+        }
+
+        /* Media query pour très grandes résolutions */
+        @media (min-width: 2560px) {
+            /* Container principal format présentation */
+        .slide-container {
+            width: 90vw;
+            height: 88vh;
+            max-width: 1500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        }
+
+        /* Ajustements pour écrans 4:3 */
+        @media (max-aspect-ratio: 4/3) {
+            .practices-container {
+                gap: 1.5vw;
+            }
+            .practice-section {
+                padding: 1.5vh 1.5vw;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particules de tokens -->
+    <!-- Tokens décoratifs statiques -->
+    <div class="token-decoration" style="top: 20%; right: 2vw;">token</div>
+    <div class="token-decoration" style="top: 40%; right: 3vw;">context</div>
+    <div class="token-decoration" style="top: 60%; right: 2.5vw;">prompt</div>
+    <div class="token-decoration" style="top: 80%; right: 2vw;">attention</div>
+
+    <div class="slide-container">
+        <!-- Header -->
+        <div class="slide-header">
+            <h1>Les <span class="highlight">Secrets</span> du Prompting Efficace</h1>
+        </div>
+
+        <!-- Grid des pratiques -->
+        <div class="practices-container">
+            <!-- Section 1: Contexte et Coût -->
+            <div class="practice-section">
+                <h2 class="section-title">
+                    <span class="section-icon">💰</span>
+                    <span>Contexte = Coût & Temps</span>
+                </h2>
+                
+                <div class="section-content">
+                    <ul class="key-points">
+                        <li class="key-point">
+                            L'IA analyse TOUT le contexte avant CHAQUE token
+                        </li>
+                        <li class="key-point">
+                            Plus le contexte est long, plus c'est lent et cher
+                        </li>
+                        <li class="key-point">
+                            Un contexte pollué distrait l'IA
+                        </li>
+                    </ul>
+
+                    <div class="cost-visual">
+                        <div class="context-size">
+                            <div class="size-label">Court</div>
+                            <div class="size-value" style="color: #4ECDC4;">100 tokens</div>
+                            <div class="size-label">~0.1 sec</div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div class="context-size">
+                            <div class="size-label">Long</div>
+                            <div class="size-value" style="color: #FF6B00;">4000 tokens</div>
+                            <div class="size-label">~2 sec</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Structure du Prompt -->
+            <div class="practice-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🎯</span>
+                    <span>Structure = Performance</span>
+                </h2>
+                
+                <div class="section-content">
+                    <ul class="key-points">
+                        <li class="key-point">
+                            Commencer par le RÔLE active les bons "patterns"
+                        </li>
+                        <li class="key-point">
+                            Les mots-clés orientent l'attention
+                        </li>
+                        <li class="key-point">
+                            La structure guide la génération
+                        </li>
+                    </ul>
+
+                    <div class="example-box good">
+                        <div class="label label-good">✓ Bon</div>
+                        "Tu es un expert financier. Analyse ce bilan avec rigueur professionnelle..."
+                    </div>
+
+                    <div class="example-box bad">
+                        <div class="label label-bad">✗ Mauvais</div>
+                        "Regarde ces chiffres et dis-moi ce que tu en penses..."
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Nouveaux Fils de Discussion -->
+            <div class="practice-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🔄</span>
+                    <span>Nouveau Sujet = Nouveau Chat</span>
+                </h2>
+                
+                <div class="section-content">
+                    <ul class="key-points">
+                        <li class="key-point">
+                            Chaque conversation garde TOUT en mémoire
+                        </li>
+                        <li class="key-point">
+                            Les anciens sujets polluent les nouveaux
+                        </li>
+                        <li class="key-point">
+                            Nouveau chat = attention focalisée
+                        </li>
+                    </ul>
+
+                    <div class="example-box">
+                        <div class="label label-good">✓ À faire</div>
+                        Chat 1: Analyse financière<br>
+                        Chat 2: Stratégie marketing<br>
+                        Chat 3: Code review
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Mots-Clés Magiques -->
+            <div class="practice-section">
+                <h2 class="section-title">
+                    <span class="section-icon">✨</span>
+                    <span>Les Mots-Clés qui Transforment</span>
+                </h2>
+                
+                <div class="section-content">
+                    <ul class="key-points">
+                        <li class="key-point">
+                            "Professionnel" → active le registre business
+                        </li>
+                        <li class="key-point">
+                            "Étape par étape" → structure la réflexion
+                        </li>
+                        <li class="key-point">
+                            "Concis" → évite le blabla
+                        </li>
+                    </ul>
+
+                    <div class="example-box">
+                        <strong>Mots magiques :</strong><br>
+                        • Rigoureux • Structuré • Détaillé<br>
+                        • Synthétique • Critique • Créatif<br>
+                        • Factuel • Nuancé • Actionnable
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message important -->
+            <div class="important-note">
+                <p>
+                    💡 <strong>Règle d'or :</strong> L'IA performe comme vous la guidez.<br>
+                    Un prompt précis = une réponse précise. Un prompt vague = une réponse vague.
+                </p>
+            </div>
+        </div>
+    </div>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

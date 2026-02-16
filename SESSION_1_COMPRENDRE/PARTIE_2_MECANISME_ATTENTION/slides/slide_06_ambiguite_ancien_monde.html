@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Ancien Monde de l'IA - Lecture Séquentielle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de vieux terminal */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.15),
+                    rgba(0, 0, 0, 0.15) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Container principal - RÉDUIT */
+        .main-container {
+            max-width: 900px;
+            width: 100%;
+            padding: 0 40px;
+            z-index: 10;
+        }
+
+        /* Titre - RÉDUIT */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: glitchIn 1s ease-out forwards;
+        }
+
+        @keyframes glitchIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(0) skewX(-2deg);
+            }
+            51% {
+                transform: translateY(0) skewX(2deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) skewX(0);
+            }
+        }
+
+        .year-badge {
+            display: inline-block;
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 40px;
+            border: 2px solid #FF6B00;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Démonstration lecture séquentielle - RÉDUIT */
+        .sequential-demo {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Phrase avec séparation visuelle */
+        .sentence-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .language-label {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(78, 205, 196, 0.2);
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #4ECDC4;
+            margin-bottom: 15px;
+        }
+
+        .sentence {
+            font-size: 1.8rem;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 0 5px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* Animation de lecture mot par mot */
+        .reading-cursor {
+            position: absolute;
+            width: 3px;
+            height: 30px;
+            background: #FF6B00;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .word.current {
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+            transform: scale(1.1);
+        }
+
+        .word.processed {
+            opacity: 0.5;
+        }
+
+        /* Analyse de l'IA */
+        .ai-analysis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+            opacity: 0;
+        }
+
+        .ai-analysis.show {
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .analysis-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.5s ease-out forwards;
+        }
+
+        .analysis-box:nth-child(1) { animation-delay: 0.1s; }
+        .analysis-box:nth-child(2) { animation-delay: 0.2s; }
+        .analysis-box:nth-child(3) { animation-delay: 0.3s; }
+        .analysis-box:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .analysis-word {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 10px;
+        }
+
+        .analysis-type {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Problème d'ambiguïté - RÉDUIT */
+        .ambiguity-problem {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(255, 107, 0, 0.05);
+            border-radius: 20px;
+            border: 2px dashed rgba(255, 107, 0, 0.3);
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2s forwards;
+        }
+
+        .problem-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: shake 0.5s ease-in-out 2.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .problem-text {
+            font-size: 1.5rem;
+            color: #FF6B00;
+            margin-bottom: 15px;
+        }
+
+        .problem-subtitle {
+            margin-bottom: 20px;
+        }
+
+        .translation-challenge {
+            font-weight: 700;
+            color: #4ECDC4;
+        }
+
+        .ambiguity-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+        }
+
+        .option {
+            padding: 20px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            font-size: 1rem;
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .option:nth-child(1) { animation-delay: 2.8s; }
+        .option:nth-child(2) { animation-delay: 3s; }
+
+        .option::before {
+            content: '?';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 25px;
+            height: 25px;
+            background: #FF6B00;
+            color: #0A2540;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .option-type {
+            display: block;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 5px;
+        }
+
+        /* Annotation narrative */
+        .narrative-note {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 3.5s forwards;
+        }
+
+        /* Bouton de démarrage de la démo */
+        .demo-button {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 30px;
+            background: #FF6B00;
+            color: #0A2540;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+
+        .demo-button:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .sentence { font-size: 1.5rem; }
+            .sequential-demo { padding: 25px; }
+            .ambiguity-options { 
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1>L'Ancien Monde de l'IA</h1>
+        <div class="year-badge">Avant 2017</div>
+
+        <!-- Démonstration lecture séquentielle -->
+        <div class="sequential-demo">
+            <div class="sentence-container">
+                <div class="language-label">🇫🇷 Phrase financière</div>
+                <div class="sentence">
+                    <span class="word" data-index="0">Le</span>
+                    <span class="word" data-index="1">cours</span>
+                    <span class="word" data-index="2">de</span>
+                    <span class="word" data-index="3">l'action</span>
+                    <span class="word" data-index="4">Total</span>
+                    <span class="word" data-index="5">monte</span>
+                    <span class="word" data-index="6">après</span>
+                    <span class="word" data-index="7">l'annonce</span>
+                    <span class="reading-cursor" id="cursor"></span>
+                </div>
+            </div>
+
+            <!-- Analyse mot par mot -->
+            <div class="ai-analysis" id="analysis">
+                <div class="analysis-box">
+                    <div class="analysis-word">Le cours</div>
+                    <div class="analysis-type">❓ Leçon ? Prix ?</div>
+                </div>
+                <div class="analysis-box">
+                    <div class="analysis-word">de l'action</div>
+                    <div class="analysis-type">❓ Acte ? Titre ?</div>
+                </div>
+                <div class="analysis-box">
+                    <div class="analysis-word">Total</div>
+                    <div class="analysis-type">❓ Adjectif ? Nom ?</div>
+                </div>
+                <div class="analysis-box">
+                    <div class="analysis-word">monte après</div>
+                    <div class="analysis-type">❓ Grimpe ? Augmente ?</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problème d'ambiguïté -->
+        <div class="ambiguity-problem">
+            <div class="problem-icon">🤔</div>
+            <div class="problem-text">L'IA est perdue !</div>
+            <div class="problem-subtitle">
+                <span class="translation-challenge">Défi : Comprendre et traduire</span><br>
+                <span style="font-size: 0.9rem; color: rgba(255,255,255,0.7)">
+                    Est-ce un cours universitaire qui monte des escaliers ? 🎓<br>
+                    Ou le prix d'une action qui augmente ? 📈
+                </span>
+            </div>
+            <div class="ambiguity-options">
+                <div class="option">
+                    🎓 "The class rises" ?
+                    <span class="option-type">Contexte éducatif</span>
+                </div>
+                <div class="option">
+                    📈 "Total's stock price rises" ?
+                    <span class="option-type">Contexte financier</span>
+                </div>
+            </div>
+            
+            <div class="narrative-note">
+                💡 Sans comprendre que "cours" + "action" + "Total" forment un contexte boursier, l'IA ne peut pas traduire correctement
+            </div>
+        </div>
+    </div>
+
+    <!-- Bouton de démarrage -->
+    <button class="demo-button" onclick="startDemo()">Voir la lecture séquentielle</button>
+
+    <script>
+        let currentWordIndex = 0;
+        const words = document.querySelectorAll('.word');
+        const cursor = document.getElementById('cursor');
+        const analysis = document.getElementById('analysis');
+        let demoInterval;
+
+        function startDemo() {
+            // Reset
+            currentWordIndex = 0;
+            words.forEach(word => {
+                word.classList.remove('current', 'processed');
+            });
+            analysis.classList.remove('show');
+            
+            // Start sequential reading
+            demoInterval = setInterval(() => {
+                if (currentWordIndex > 0) {
+                    words[currentWordIndex - 1].classList.remove('current');
+                    words[currentWordIndex - 1].classList.add('processed');
+                }
+                
+                if (currentWordIndex < words.length) {
+                    const currentWord = words[currentWordIndex];
+                    currentWord.classList.add('current');
+                    
+                    // Position cursor
+                    const rect = currentWord.getBoundingClientRect();
+                    const containerRect = currentWord.parentElement.getBoundingClientRect();
+                    cursor.style.left = (rect.right - containerRect.left + 5) + 'px';
+                    cursor.style.opacity = '1';
+                    
+                    currentWordIndex++;
+                } else {
+                    // Show analysis
+                    clearInterval(demoInterval);
+                    cursor.style.opacity = '0';
+                    analysis.classList.add('show');
+                    
+                    // Highlight the ambiguities
+                    setTimeout(() => {
+                        words[1].style.background = 'rgba(255, 107, 0, 0.3)';
+                        words[1].style.transform = 'scale(1.2)';
+                        words[3].style.background = 'rgba(255, 107, 0, 0.3)';
+                        words[3].style.transform = 'scale(1.2)';
+                    }, 500);
+                }
+            }, 800);
+        }
+
+        // Auto-start after 2 seconds
+        setTimeout(startDemo, 2000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

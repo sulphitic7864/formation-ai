@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galerie des Experts : 3 Niveaux de Rôle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        /* Titre */
+        .title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Escalier de progression */
+        .progression-stairs {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        /* Niveau */
+        .level-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 30px;
+            width: 380px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .level-card:nth-child(1) {
+            animation-delay: 0.2s;
+            height: 320px;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+            margin-bottom: 0;
+        }
+
+        .level-card:nth-child(2) {
+            animation-delay: 0.4s;
+            height: 380px;
+            border: 2px solid rgba(255, 217, 61, 0.3);
+            margin-bottom: 60px;
+        }
+
+        .level-card:nth-child(3) {
+            animation-delay: 0.6s;
+            height: 440px;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            /* margin-bottom: 120px; */
+            box-shadow: 0 20px 40px rgba(78, 205, 196, 0.2);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .level-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Badge niveau */
+        .level-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        
+
+
+        /* Titre niveau */
+        .level-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* Prompt exemple */
+        .prompt-example {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .prompt-highlight {
+            color: #4ECDC4;
+            font-weight: 600;
+        }
+
+        /* Impact visuel */
+        .impact-meter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .impact-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .impact-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .impact-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1.5s ease-out;
+        }
+
+        .card-basic .level-badge {
+    background: rgba(255, 107, 0, 0.2);
+    color: #FF6B00;
+}
+
+.card-advanced .level-badge {
+    background: rgba(255, 217, 61, 0.2);
+    color: #FFD93D;
+}
+
+.card-expert .level-badge {
+    background: rgba(78, 205, 196, 0.2);
+    color: #4ECDC4;
+}
+
+.card-basic .impact-fill {
+    width: 30%;
+    background: #FF6B00;
+}
+
+.card-advanced .impact-fill {
+    width: 60%;
+    background: #FFD93D;
+}
+
+.card-expert .impact-fill {
+    width: 95%;
+    background: #4ECDC4;
+}
+
+        /* Flèches de progression */
+        .progression-arrow {
+            position: absolute;
+            font-size: 2rem;
+            color: #FFD93D;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .progression-arrow:nth-child(1) {
+            bottom: 300px;
+            left: 37%;
+        }
+
+        .progression-arrow:nth-child(2) {
+            bottom: 350px;
+            right: 37%;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Astuce pro */
+        .pro-tip {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            opacity: 0;
+            animation: expandIn 0.8s ease-out 1s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes expandIn {
+            from {
+                opacity: 0;
+                transform: scaleX(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            vertical-align: middle;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .progression-stairs {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+            .level-card {
+                width: 100%;
+                max-width: 500px;
+                height: auto !important;
+                margin-bottom: 0 !important;
+            }
+            .progression-arrow {
+                display: none;
+            }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Titre -->
+        <h1 class="title">Les 3 Niveaux de Rôle : De Basique à Expert</h1>
+
+        <!-- Escalier de progression -->
+        <div class="progression-stairs">
+            <!-- Flèches -->
+            <div class="progression-arrow">↗️</div>
+            <div class="progression-arrow">↗️</div>
+
+            <!-- Niveau 1 : Basique -->
+            <div class="level-card card-basic">
+                <div class="level-badge">Niveau 1</div>
+                <h2 class="level-title">🟠 BASIQUE</h2>
+                <div class="prompt-example">
+                    Tu es un <span class="prompt-highlight">comptable</span>
+                </div>
+                <p>→ Réponse correcte mais générique</p>
+                <div class="impact-meter">
+                    <span class="impact-label">Impact</span>
+                    <div class="impact-bar">
+                        <div class="impact-fill"></div>
+                    </div>
+                    <span>30%</span>
+                </div>
+            </div>
+
+            <!-- Niveau 2 : Avancé -->
+            <div class="level-card card-advanced">
+                <div class="level-badge">Niveau 2</div>
+                <h2 class="level-title">🟡 AVANCÉ</h2>
+                <div class="prompt-example">
+                    Tu es un <span class="prompt-highlight">DAF spécialisé PME</span><br>
+                    avec <span class="prompt-highlight">10 ans d'expérience</span>
+                </div>
+                <p>→ Réponse pertinente et contextuelle</p>
+                <div class="impact-meter">
+                    <span class="impact-label">Impact</span>
+                    <div class="impact-bar">
+                        <div class="impact-fill"></div>
+                    </div>
+                    <span>60%</span>
+                </div>
+            </div>
+
+            <!-- Niveau 3 : Expert -->
+            <div class="level-card card-expert">
+                <div class="level-badge">Niveau 3</div>
+                <h2 class="level-title">🟢 EXPERT</h2>
+                <div class="prompt-example">
+                    Tu es un <span class="prompt-highlight">DAF certifié</span>,<br>
+                    <span class="prompt-highlight">expert en restructuration</span> de PME industrielles,<br>
+                    reconnu pour <span class="prompt-highlight">transformer les entreprises<br>
+                    déficitaires en leaders rentables</span>
+                </div>
+                <p>→ Réponse niveau consultant McKinsey !</p>
+                <div class="impact-meter">
+                    <span class="impact-label">Impact</span>
+                    <div class="impact-bar">
+                        <div class="impact-fill"></div>
+                    </div>
+                    <span>95%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Astuce pro -->
+        <div class="pro-tip">
+            <span class="tip-icon">💡</span>
+            ASTUCE PRO : Plus vous êtes précis sur le rôle,<br>
+            plus l'IA sera pertinente et professionnelle !
+        </div>
+    </div>
+
+    <script>
+        // Animation des barres d'impact au chargement
+        setTimeout(() => {
+            const impactFills = document.querySelectorAll('.impact-fill');
+            console.log("impactFills", impactFills)
+            impactFills.forEach((fill, index) => {
+                const widths = ['30%', '60%', '95%'];
+                fill.style.width = widths[index];
+            });
+        }, 1000);
+
+        // Animation des cartes au survol
+        const levelCards = document.querySelectorAll('.level-card');
+        levelCards.forEach((card, index) => {
+            card.addEventListener('mouseenter', () => {
+                // Créer des particules selon le niveau
+                const colors = ['#FF6B00', '#FFD93D', '#4ECDC4'];
+                for (let i = 0; i < 10; i++) {
+                    createLevelParticle(card, colors[index]);
+                }
+                
+                // Animer la barre d'impact
+                const impactFill = card.querySelector('.impact-fill');
+                impactFill.style.transform = 'scaleX(1.1)';
+                impactFill.style.filter = 'brightness(1.3)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                const impactFill = card.querySelector('.impact-fill');
+                impactFill.style.transform = 'scaleX(1)';
+                impactFill.style.filter = 'brightness(1)';
+            });
+        });
+
+        function createLevelParticle(card, color) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = color;
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const rect = card.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            card.appendChild(particle);
+            
+            particle.animate([
+                {
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -100px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Effet de brillance sur l'astuce pro
+        const proTip = document.querySelector('.pro-tip');
+        setInterval(() => {
+            const shine = document.createElement('div');
+            shine.style.position = 'absolute';
+            shine.style.top = '0';
+            shine.style.left = '-100%';
+            shine.style.width = '100%';
+            shine.style.height = '100%';
+            shine.style.background = 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)';
+            shine.style.pointerEvents = 'none';
+            
+            proTip.appendChild(shine);
+            
+            shine.animate([
+                { left: '-100%' },
+                { left: '100%' }
+            ], {
+                duration: 2000,
+                easing: 'ease-in-out'
+            }).onfinish = () => shine.remove();
+        }, 3000);
+
+        // Animation progressive des exemples
+        const prompts = document.querySelectorAll('.prompt-example');
+        prompts.forEach((prompt, index) => {
+            const text = prompt.innerHTML;
+            prompt.innerHTML = '';
+            prompt.style.minHeight = '60px';
+            
+            setTimeout(() => {
+                let charIndex = 0;
+                const typeInterval = setInterval(() => {
+                    if (charIndex < text.length) {
+                        prompt.innerHTML = text.substring(0, charIndex + 1);
+                        charIndex++;
+                    } else {
+                        clearInterval(typeInterval);
+                    }
+                }, 20);
+            }, 800 + (index * 200));
+        });
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

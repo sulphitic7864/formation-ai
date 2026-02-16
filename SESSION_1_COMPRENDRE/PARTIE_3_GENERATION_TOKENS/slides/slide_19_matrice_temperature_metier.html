@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrice Température × Métier - Votre Guide Pratique</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0A2540;
+            color: #FFFFFF;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de grille animée */
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 107, 0, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 0, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 30s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes gridMove {
+            from { transform: translate(0, 0); }
+            to { transform: translate(50px, 50px); }
+        }
+
+        /* Container principal */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 60px;
+            z-index: 10;
+        }
+
+        /* Titre */
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .highlight {
+            color: #FF6B00;
+        }
+
+        /* Matrice container */
+        .matrix-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            overflow: hidden;
+            opacity: 0;
+            animation: scaleIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Table de la matrice */
+        .matrix-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px;
+        }
+
+        /* En-têtes */
+        .matrix-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 20px;
+            text-align: center;
+            background: rgba(255, 107, 0, 0.1);
+            color: #FF6B00;
+            border-radius: 10px;
+            opacity: 0;
+            animation: fadeInDown 0.5s ease-out forwards;
+        }
+
+        .matrix-header.col { animation-delay: 0.8s; }
+        .matrix-header.row { animation-delay: 1s; }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cellules de la matrice */
+        .matrix-cell {
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeInCell 0.4s ease-out forwards;
+        }
+
+        /* Délais d'animation pour les cellules */
+        .matrix-cell:nth-child(1) { animation-delay: 1.2s; }
+        .matrix-cell:nth-child(2) { animation-delay: 1.3s; }
+        .matrix-cell:nth-child(3) { animation-delay: 1.4s; }
+        .matrix-cell:nth-child(4) { animation-delay: 1.5s; }
+        .matrix-cell:nth-child(5) { animation-delay: 1.6s; }
+        .matrix-cell:nth-child(6) { animation-delay: 1.7s; }
+        .matrix-cell:nth-child(7) { animation-delay: 1.8s; }
+        .matrix-cell:nth-child(8) { animation-delay: 1.9s; }
+        .matrix-cell:nth-child(9) { animation-delay: 2s; }
+
+        @keyframes fadeInCell {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .matrix-cell:hover {
+            transform: scale(1.05);
+            background: rgba(255, 107, 0, 0.1);
+            border-color: #FF6B00;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.3);
+        }
+
+        /* Contenu de la cellule */
+        .cell-temp {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4ECDC4, #FF6B00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cell-usage {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .cell-example {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .matrix-cell:hover .cell-example {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Indicateur Top-K */
+        .topk-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 107, 0, 0.2);
+            color: #FF6B00;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Légende */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2.5s forwards;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+        }
+
+        .legend-text {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Particules de température */
+        .temp-particle {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, transparent, #FF6B00, transparent);
+            pointer-events: none;
+            animation: fall 5s linear infinite;
+        }
+
+        @keyframes fall {
+            from {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            h1 { font-size: 2rem; }
+            .matrix-table { font-size: 0.9rem; }
+            .cell-temp { font-size: 1.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .main-container { padding: 0 20px; }
+            .matrix-container { padding: 20px; overflow-x: auto; }
+            .matrix-table { min-width: 600px; }
+        }
+    
+                /* Professional Footer Component */
+        .professional-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(26, 53, 86, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 107, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .footer-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .footer-left {
+            justify-content: flex-start;
+        }
+
+        .footer-center {
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .footer-right {
+            justify-content: flex-end;
+        }
+
+        .footer-logo {
+            height: 45px;
+            width: auto;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(0) invert(1);
+        }
+
+        .footer-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .alteryx-official-logo {
+            max-width: 120px;
+        }
+
+        .prime-official-logo {
+            max-width: 100px;
+            filter: brightness(0) invert(1) sepia(1) saturate(5000%) hue-rotate(15deg);
+        }
+
+        .alteryx-logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .prime-logo {
+            color: #FF6B00;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .expert-info {
+            text-align: right;
+            color: #FFFFFF;
+        }
+
+        .expert-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FF6B00;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .expert-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Subtle animation */
+        .professional-footer {
+            animation: footerSlideIn 1s ease-out;
+        }
+
+        @keyframes footerSlideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .professional-footer {
+                height: 60px;
+                padding: 0 20px;
+            }
+            
+            .footer-logo {
+                height: 35px;
+            }
+            
+            .alteryx-official-logo {
+                max-width: 100px;
+            }
+
+            .prime-official-logo {
+                max-width: 80px;
+            }
+            
+            .alteryx-logo, .prime-logo {
+                font-size: 18px;
+            }
+            
+            .expert-name {
+                font-size: 14px;
+            }
+            
+            .expert-title {
+                font-size: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Grille de fond -->
+    <div class="grid-bg"></div>
+
+    <!-- Particules -->
+    <div class="temp-particle" style="left: 10%; animation-delay: 0s;"></div>
+    <div class="temp-particle" style="left: 30%; animation-delay: 1s;"></div>
+    <div class="temp-particle" style="left: 50%; animation-delay: 2s;"></div>
+    <div class="temp-particle" style="left: 70%; animation-delay: 3s;"></div>
+    <div class="temp-particle" style="left: 90%; animation-delay: 4s;"></div>
+
+    <div class="main-container">
+        <h1>La Matrice <span class="highlight">Température × Métier</span></h1>
+
+        <div class="matrix-container">
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th class="matrix-header col">🧊 Froid<br>(0.0 - 0.3)</th>
+                        <th class="matrix-header col">⚖️ Équilibré<br>(0.4 - 0.6)</th>
+                        <th class="matrix-header col">🔥 Chaud<br>(0.7 - 1.0)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="matrix-header row">📊 Finance<br>& Analyse</td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.2</div>
+                            <div class="topk-badge">K = 10</div>
+                            <div class="cell-usage">
+                                Rapports COMEX<br>
+                                Analyses KPI<br>
+                                Données chiffrées
+                            </div>
+                            <div class="cell-example">
+                                "Marge nette Q4 : 12.3%, conforme aux prévisions"
+                            </div>
+                        </td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.5</div>
+                            <div class="topk-badge">K = 25</div>
+                            <div class="cell-usage">
+                                Synthèses exécutives<br>
+                                Recommandations<br>
+                                Insights business
+                            </div>
+                            <div class="cell-example">
+                                "Performance solide avec opportunités d'optimisation"
+                            </div>
+                        </td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.8</div>
+                            <div class="topk-badge">K = 40</div>
+                            <div class="cell-usage">
+                                Vision stratégique<br>
+                                Storytelling financier<br>
+                                Pitch investisseurs
+                            </div>
+                            <div class="cell-example">
+                                "Transformer nos données en avantage compétitif décisif"
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="matrix-header row">🎯 Marketing<br>& Comm</td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.3</div>
+                            <div class="topk-badge">K = 15</div>
+                            <div class="cell-usage">
+                                Descriptions produit<br>
+                                FAQ clients<br>
+                                Emails informatifs
+                            </div>
+                            <div class="cell-example">
+                                "Notre solution optimise vos processus métiers"
+                            </div>
+                        </td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.6</div>
+                            <div class="topk-badge">K = 30</div>
+                            <div class="cell-usage">
+                                Articles blog<br>
+                                Newsletters<br>
+                                Posts LinkedIn
+                            </div>
+                            <div class="cell-example">
+                                "5 façons innovantes d'exploiter vos données"
+                            </div>
+                        </td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.9</div>
+                            <div class="topk-badge">K = 50</div>
+                            <div class="cell-usage">
+                                Campagnes créatives<br>
+                                Slogans accrocheurs<br>
+                                Concepts innovants
+                            </div>
+                            <div class="cell-example">
+                                "Vos données ont du génie, libérez-le ! 🚀"
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="matrix-header row">💡 Innovation<br>& Stratégie</td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.2</div>
+                            <div class="topk-badge">K = 10</div>
+                            <div class="cell-usage">
+                                Benchmarks<br>
+                                Analyses concurrence<br>
+                                Études de marché
+                            </div>
+                            <div class="cell-example">
+                                "Position marché : #3, parts de marché 18%"
+                            </div>
+                        </td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 0.7</div>
+                            <div class="topk-badge">K = 35</div>
+                            <div class="cell-usage">
+                                Propositions valeur<br>
+                                Business models<br>
+                                Roadmaps produit
+                            </div>
+                            <div class="cell-example">
+                                "Réinventer l'expérience client par l'IA prédictive"
+                            </div>
+                        </td>
+                        <td class="matrix-cell">
+                            <div class="cell-temp">T = 1.0</div>
+                            <div class="topk-badge">K = 60</div>
+                            <div class="cell-usage">
+                                Brainstorming<br>
+                                Disruption<br>
+                                Blue ocean
+                            </div>
+                            <div class="cell-example">
+                                "Et si chaque donnée devenait une conversation ?"
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Légende -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #4ECDC4;"></div>
+                <span class="legend-text">Précision maximale</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #FFD93D;"></div>
+                <span class="legend-text">Équilibre optimal</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #FF6B00;"></div>
+                <span class="legend-text">Créativité débridée</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Effet de survol avancé sur les cellules
+        const cells = document.querySelectorAll('.matrix-cell');
+        
+        cells.forEach(cell => {
+            cell.addEventListener('mouseenter', function() {
+                // Créer un effet de lueur
+                this.style.boxShadow = '0 0 30px rgba(255, 107, 0, 0.5), inset 0 0 20px rgba(255, 107, 0, 0.1)';
+                
+                // Animer la température
+                const tempEl = this.querySelector('.cell-temp');
+                tempEl.style.transform = 'scale(1.1)';
+                
+                // Créer des particules
+                for (let i = 0; i < 3; i++) {
+                    createCellParticle(this);
+                }
+            });
+            
+            cell.addEventListener('mouseleave', function() {
+                this.style.boxShadow = '';
+                const tempEl = this.querySelector('.cell-temp');
+                tempEl.style.transform = 'scale(1)';
+            });
+        });
+
+        // Créer des particules dans les cellules
+        function createCellParticle(cell) {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = '3px';
+            particle.style.height = '3px';
+            particle.style.background = '#FF6B00';
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            
+            const rect = cell.getBoundingClientRect();
+            const x = Math.random() * rect.width;
+            const y = Math.random() * rect.height;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            cell.appendChild(particle);
+            
+            particle.animate([
+                { 
+                    transform: 'translate(0, 0) scale(1)',
+                    opacity: 1
+                },
+                {
+                    transform: `translate(${(Math.random() - 0.5) * 100}px, -50px) scale(0)`,
+                    opacity: 0
+                }
+            ], {
+                duration: 1500,
+                easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+        }
+
+        // Animation continue des badges Top-K
+        const badges = document.querySelectorAll('.topk-badge');
+        setInterval(() => {
+            badges.forEach((badge, index) => {
+                setTimeout(() => {
+                    badge.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        badge.style.transform = 'scale(1)';
+                    }, 300);
+                }, index * 100);
+            });
+        }, 3000);
+
+        // Effet de pulsation sur la légende
+        const legendColors = document.querySelectorAll('.legend-color');
+        setInterval(() => {
+            legendColors.forEach((color, index) => {
+                setTimeout(() => {
+                    color.style.transform = 'scale(1.2)';
+                    color.style.boxShadow = '0 0 20px currentColor';
+                    setTimeout(() => {
+                        color.style.transform = 'scale(1)';
+                        color.style.boxShadow = 'none';
+                    }, 500);
+                }, index * 300);
+            });
+        }, 4000);
+    </script>
+
+        <!-- Professional Footer -->
+    <div class="professional-footer">
+        <div class="footer-section footer-left">
+            <img src="https://www.alteryx.com/wp-content/uploads/alteryx-logo-blue.svg" 
+                 alt="Alteryx" 
+                 class="footer-logo alteryx-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="alteryx-logo" style="display: none;">ALTERYX</div>
+        </div>
+        <div class="footer-section footer-center">
+            <!-- <img src="https://cdn.prod.website-files.com/67beae323a9babe4d1b57192/67beae323a9babe4d1b571dc_Brand_element.svg" 
+                 alt="Prime Analytics" 
+                 class="footer-logo prime-official-logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"> -->
+            <div class="prime-logo" style="display: none;">PRIME ANALYTICS</div>
+        </div>
+        <div class="footer-section footer-right">
+            <div class="expert-info">
+                <div class="expert-name">Majdi Ghorbel</div>
+                <div class="expert-title">Expert IA Prime Analytics</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
